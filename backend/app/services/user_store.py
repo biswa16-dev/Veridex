@@ -192,6 +192,57 @@ class UserStore:
             auth_provider=row[4],
         )
 
+    async def upsert_google_user(
+        self, email: str, first_name: str, last_name: str
+    ) -> RegisteredUser:
+        """Find or create a registered user authenticated via Google OAuth 2.0."""
+        norm_email = email.strip().lower()
+        now = datetime.now(UTC).isoformat()
+        clean_first = (first_name or norm_email.split("@")[0]).strip()[:60]
+        clean_last = (last_name or "User").strip()[:60]
+
+        async with aiosqlite.connect(self.db_path) as db:
+            cursor = await db.execute(
+                "SELECT user_id, email, first_name, last_name, auth_provider FROM users WHERE email = ?",
+                (norm_email,),
+            )
+            row = await cursor.fetchone()
+            if row:
+                await db.execute(
+                    "UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE user_id = ?",
+                    (row[0],),
+                )
+                await db.commit()
+                return RegisteredUser(
+                    user_id=row[0],
+                    email=row[1],
+                    first_name=row[2],
+                    last_name=row[3],
+                    auth_provider=row[4],
+                )
+
+            user_id = f"usr_{uuid.uuid4().hex[:14]}"
+            # Random unusable password hash for OAuth-provisioned accounts
+            placeholder_hash = hash_password(uuid.uuid4().hex + "!A1")
+            await db.execute(
+                """
+                INSERT INTO users (
+                    user_id, email, first_name, last_name, password_hash,
+                    auth_provider, failed_attempts, locked_until, created_at
+                ) VALUES (?, ?, ?, ?, ?, 'google', 0, NULL, ?)
+                """,
+                (user_id, norm_email, clean_first, clean_last, placeholder_hash, now),
+            )
+            await db.commit()
+
+        return RegisteredUser(
+            user_id=user_id,
+            email=norm_email,
+            first_name=clean_first,
+            last_name=clean_last,
+            auth_provider="google",
+        )
+
     async def create_password_reset_otp(self, email: str) -> str | None:
         """Create a single-active 6-digit OTP only if the email is registered."""
         norm_email = email.strip().lower()

@@ -2,8 +2,10 @@
 
 import asyncio
 import re
+from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
@@ -202,3 +204,118 @@ async def get_me(user: AuthenticatedUser = Depends(get_current_user)) -> dict[st
         "email": user.email,
         "auth_mode": user.auth_mode,
     }
+
+
+def _resolve_google_redirect_uri(request: Request) -> str:
+    settings = get_settings()
+    if settings.google_redirect_uri.strip():
+        return settings.google_redirect_uri.strip()
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("host", request.url.netloc)
+    return f"{proto}://{host}/api/auth/google/callback"
+
+
+@router.get("/google/url")
+@limiter.limit("10/minute")
+async def get_google_oauth_url(request: Request) -> dict[str, str]:
+    """Generate a CSRF-protected Google OAuth 2.0 authorization URL."""
+    settings = get_settings()
+    if not settings.google_client_id or not settings.google_client_secret:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google OAuth is not configured on the server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env.",
+        )
+
+    redirect_uri = _resolve_google_redirect_uri(request)
+    state_token = create_signed_token({"scope": "oauth_state"}, ttl_minutes=10)
+    params = urlencode(
+        {
+            "client_id": settings.google_client_id,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "state": state_token,
+            "access_type": "online",
+            "prompt": "select_account",
+        }
+    )
+    return {"auth_url": f"https://accounts.google.com/o/oauth2/v2/auth?{params}"}
+
+
+@router.get("/google/callback", include_in_schema=False)
+@limiter.limit("10/minute")
+async def google_oauth_callback(
+    request: Request,
+    code: str | None = Query(default=None),
+    state: str | None = Query(default=None),
+    error: str | None = Query(default=None),
+) -> RedirectResponse:
+    """Handle Google OAuth 2.0 callback, verify CSRF state, and issue a Veridex token."""
+    if error or not code or not state:
+        msg = urlencode({"oauth_error": error or "Google authentication was cancelled."})
+        return RedirectResponse(url=f"/#{msg}", status_code=302)
+
+    claims = verify_signed_token(state)
+    if claims.get("scope") != "oauth_state":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid OAuth CSRF state.",
+        )
+
+    settings = get_settings()
+    if not settings.google_client_id or not settings.google_client_secret:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google OAuth is not configured.",
+        )
+
+    redirect_uri = _resolve_google_redirect_uri(request)
+    http_client = request.app.state.http_client
+
+    token_resp = await http_client.post(
+        "https://oauth2.googleapis.com/token",
+        data={
+            "code": code,
+            "client_id": settings.google_client_id,
+            "client_secret": settings.google_client_secret,
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        },
+        timeout=10.0,
+    )
+    if token_resp.status_code != 200:
+        msg = urlencode({"oauth_error": "Failed to exchange Google authorization code."})
+        return RedirectResponse(url=f"/#{msg}", status_code=302)
+
+    access_token = token_resp.json().get("access_token")
+    if not access_token:
+        msg = urlencode({"oauth_error": "Missing Google access token."})
+        return RedirectResponse(url=f"/#{msg}", status_code=302)
+
+    userinfo_resp = await http_client.get(
+        "https://openidconnect.googleapis.com/v1/userinfo",
+        headers={"Authorization": f"Bearer {access_token}"},
+        timeout=10.0,
+    )
+    if userinfo_resp.status_code != 200:
+        msg = urlencode({"oauth_error": "Could not retrieve Google account profile."})
+        return RedirectResponse(url=f"/#{msg}", status_code=302)
+
+    info = userinfo_resp.json()
+    if not info.get("email") or not info.get("email_verified"):
+        msg = urlencode({"oauth_error": "Google account email must be verified."})
+        return RedirectResponse(url=f"/#{msg}", status_code=302)
+
+    store = await get_user_store()
+    user = await store.upsert_google_user(
+        email=str(info["email"]),
+        first_name=str(info.get("given_name") or info.get("name") or ""),
+        last_name=str(info.get("family_name") or ""),
+    )
+    display_name = f"{user.first_name} {user.last_name}".strip()
+    vx_token = create_signed_token(
+        {"sub": user.user_id, "email": user.email, "name": display_name, "scope": "session"},
+        ttl_minutes=1440,
+    )
+    fragment = urlencode({"oauth_token": vx_token, "oauth_name": display_name})
+    return RedirectResponse(url=f"/#{fragment}", status_code=302)

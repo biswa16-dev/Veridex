@@ -187,14 +187,20 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
   const handleGoogleSignIn = async () => {
     setError(null);
     setInfo(null);
-    if (!isFirebaseConfigured || !authInstance) {
-      setError(
-        "Google Sign-In requires Firebase Auth configuration (VITE_FIREBASE_*). Please create your account or log in with email and password."
-      );
-      return;
-    }
     setBusy(true);
     try {
+      // Prefer direct server-side Google OAuth 2.0 (GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET)
+      try {
+        const { auth_url } = await veridexApi.getGoogleAuthUrl();
+        window.location.assign(auth_url);
+        return;
+      } catch (oauthErr) {
+        if (!isFirebaseConfigured || !authInstance) {
+          throw oauthErr;
+        }
+      }
+
+      // Fallback to Firebase popup if Firebase Auth is configured instead
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(authInstance, provider);
       const displayName =

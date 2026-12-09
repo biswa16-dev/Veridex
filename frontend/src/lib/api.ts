@@ -156,6 +156,8 @@ export const veridexApi = {
       body: JSON.stringify({ email, reset_token, new_password }),
     }),
 
+  getGoogleAuthUrl: () => requestJson<{ auth_url: string }>("/api/auth/google/url"),
+
   getOverview: () => requestJson<OverviewStats>("/api/overview"),
 
   analyzeTextOrUrl: (payload: {

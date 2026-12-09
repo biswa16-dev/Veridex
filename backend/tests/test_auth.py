@@ -155,3 +155,25 @@ async def test_login_rate_limiter_blocks_brute_force_flood(auth_client: AsyncCli
     # First 5 attempts get 401/423; 6th within a minute is blocked by slowapi rate limiter (429)
     assert statuses[4] == 423
     assert statuses[5] == 429
+
+
+@pytest.mark.asyncio
+async def test_google_oauth_url_and_csrf_state_verification(auth_client: AsyncClient, monkeypatch):
+    # Without Google creds configured -> 503
+    missing = await auth_client.get("/api/auth/google/url")
+    assert missing.status_code == 503
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "test-client-secret")
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    res = await auth_client.get("/api/auth/google/url")
+    assert res.status_code == 200
+    auth_url = res.json()["auth_url"]
+    assert "accounts.google.com/o/oauth2/v2/auth" in auth_url
+    assert "test-client-id.apps.googleusercontent.com" in auth_url
+
+    # Tampered CSRF state in callback must return 401
+    bad_cb = await auth_client.get("/api/auth/google/callback?code=abc&state=tampered")
+    assert bad_cb.status_code == 401

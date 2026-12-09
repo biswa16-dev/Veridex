@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 import { AuthPage } from "./components/AuthPage";
 import { DashboardShell, type DashboardTab } from "./components/DashboardShell";
 import { LandingPage } from "./components/LandingPage";
-import { getOrCreateGuestId, veridexApi } from "./lib/api";
+import { getOrCreateGuestId, setAuthSession, veridexApi } from "./lib/api";
 import { authInstance, onAuthStateChanged, type User } from "./lib/firebase";
 import type {
   AnalysisReport,
@@ -50,6 +50,24 @@ export function App() {
   const [historyItems, setHistoryItems] = useState<AnalysisSummaryItem[]>([]);
   const [activeReport, setActiveReport] = useState<AnalysisReport | null>(null);
   const [loadingData, setLoadingData] = useState(false);
+
+  useEffect(() => {
+    if (window.location.hash.includes("oauth_token=")) {
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      const token = params.get("oauth_token");
+      const name = params.get("oauth_name") || "Google User";
+      if (token) {
+        setAuthSession(token, name);
+        setProfileName(name);
+        setSurface("dashboard");
+        setActiveTab("overview");
+      }
+      window.history.replaceState(null, "", window.location.pathname);
+    } else if (window.location.hash.includes("oauth_error=")) {
+      setSurface("auth");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
 
   useEffect(() => {
     if (!authInstance) return;
