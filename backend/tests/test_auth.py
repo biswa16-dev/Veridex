@@ -16,6 +16,11 @@ async def auth_client(tmp_path, monkeypatch):
     monkeypatch.setenv("STORAGE_BACKEND", "sqlite")
     monkeypatch.setenv("ENVIRONMENT", "development")
     monkeypatch.setenv("AUTH_SECRET_KEY", "test_secret_key_for_hmac_tokens_1234567890")
+    monkeypatch.setenv("SMTP_HOST", "")
+    monkeypatch.setenv("SMTP_USER", "")
+    monkeypatch.setenv("SMTP_PASSWORD", "")
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "")
 
     from app.config import get_settings
 
