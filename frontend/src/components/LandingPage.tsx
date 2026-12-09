@@ -170,7 +170,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
 
       <main id="main-content" className="relative z-10">
         {/* Section 2: Liquid Glass Hero (1600px max-width) */}
-        <section id="home" className="mx-auto max-w-[1600px] px-4 pb-16 pt-14 sm:px-8 lg:px-14 lg:pt-20">
+        <section id="home" className="mx-auto max-w-[1600px] px-4 pb-16 pt-28 sm:px-8 lg:px-14 lg:pt-32">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Hero Left */}
             <div className="lg:col-span-6">

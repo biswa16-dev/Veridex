@@ -19,10 +19,10 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-[30px] z-50 mx-auto w-full px-4">
+    <header className="pointer-events-none fixed inset-x-0 top-[24px] z-50 mx-auto w-full px-4">
       <nav
         aria-label="Primary Navigation"
-        className="liquid-glass-nav mx-auto flex w-fit max-w-full items-center gap-4 rounded-full px-4 py-2 sm:gap-7 sm:px-6"
+        className="liquid-glass-nav pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-4 rounded-full px-4 py-2 sm:gap-7 sm:px-6"
       >
         <a
           href="#home"
@@ -50,7 +50,7 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
           <button
             type="button"
             onClick={onOpenAuth}
-            className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/45 px-4 py-2 text-sm font-medium text-[#0F172A] shadow-[inset_0_2px_4px_rgba(255,255,255,0.55)] backdrop-blur-md transition hover:bg-white/75"
+            className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/25 px-4 py-2 text-sm font-medium text-[#0F172A] shadow-[inset_0_1px_2px_rgba(255,255,255,0.6)] backdrop-blur-md transition hover:bg-white/50"
           >
             <span>{userLabel}</span>
             <ArrowRight className="h-3.5 w-3.5 text-[#0084FF]" aria-hidden="true" />
@@ -77,7 +77,7 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
       </nav>
 
       {mobileOpen && (
-        <div className="liquid-glass-card mx-auto mt-3 max-w-sm rounded-[16px] p-4 lg:hidden">
+        <div className="liquid-glass-card pointer-events-auto mx-auto mt-3 max-w-sm rounded-[20px] p-4 lg:hidden">
           <div className="flex flex-col gap-2">
             {NAV_LINKS.map((link) => (
               <a
