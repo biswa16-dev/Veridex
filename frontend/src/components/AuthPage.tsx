@@ -40,6 +40,7 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -98,14 +99,29 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
 
   return (
     <main className="flex min-h-screen w-full bg-black font-sans text-white antialiased selection:bg-white/30 p-2 transition-all duration-500 lg:h-screen lg:overflow-hidden lg:p-4">
-      {/* Left Column: Hero & Pure Background Video (No dark overlay/tint) */}
-      <section className="relative hidden h-full w-[52%] flex-col items-center justify-end overflow-hidden rounded-3xl px-12 pb-32 shadow-2xl lg:flex">
+      {/* Left Column: Hero & Video (with rich Aurora glow fallback behind video) */}
+      <section className="relative hidden h-full w-[52%] flex-col items-center justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#050A18] px-12 pb-24 shadow-2xl lg:flex">
+        {/* Vibrant Aurora Fallback Mesh (sits behind video, never over it) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          <div className="absolute -left-24 -top-24 h-[480px] w-[480px] rounded-full bg-[#0084FF]/45 blur-[130px]" />
+          <div className="absolute right-[-80px] top-1/4 h-[440px] w-[440px] rounded-full bg-[#6366F1]/40 blur-[140px]" />
+          <div className="absolute bottom-[-100px] left-1/4 h-[420px] w-[420px] rounded-full bg-[#22D3EE]/30 blur-[130px]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(96,177,255,0.22),transparent_65%)]" />
+        </div>
+
+        {/* Pure Background Video (No overlay mask over the video) */}
         <video
           autoPlay
           muted
           loop
           playsInline
-          className="absolute inset-0 h-full w-full object-cover"
+          onLoadedData={() => setVideoReady(true)}
+          className={`absolute inset-0 z-[1] h-full w-full object-cover transition-opacity duration-700 ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
         >
           <source
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260506_081238_406ed0e3-5d83-436e-a512-0bbff7ec5b95.mp4"
@@ -117,9 +133,12 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
           variants={leftContainerVariants}
           initial="hidden"
           animate="visible"
-          className="relative z-10 w-full max-w-xs space-y-8"
+          className="relative z-10 w-full max-w-sm space-y-8"
         >
-          <motion.div variants={leftItemVariants} className="flex items-center gap-2.5">
+          <motion.div
+            variants={leftItemVariants}
+            className="flex items-center justify-center gap-2.5"
+          >
             <Circle className="h-5 w-5 fill-white text-white" aria-hidden="true" />
             <span className="text-xl font-semibold tracking-tight text-white">Veridex</span>
           </motion.div>
@@ -128,7 +147,7 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
             <h1 className="whitespace-nowrap text-4xl font-medium tracking-tight text-white">
               Join Veridex
             </h1>
-            <p className="px-4 text-sm leading-relaxed text-white/60">
+            <p className="px-4 text-sm leading-relaxed text-white/70">
               Follow these 3 quick phases to activate your space.
             </p>
           </motion.div>
@@ -142,11 +161,11 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
       </section>
 
       {/* Right Column: Registration / Login Form */}
-      <section className="relative flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-12 sm:px-12 lg:overflow-hidden lg:px-16 lg:py-6 xl:px-24">
+      <section className="relative flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-14 sm:px-12 lg:overflow-hidden lg:px-16 lg:py-6 xl:px-24">
         <button
           type="button"
           onClick={onBack}
-          className="absolute right-6 top-6 inline-flex items-center rounded-xl border border-white/10 bg-black px-3.5 py-1.5 text-xs font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+          className="absolute right-6 top-6 inline-flex items-center rounded-xl border border-white/15 bg-black px-3.5 py-1.5 text-xs font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
         >
           <span>Back to Veridex</span>
         </button>
@@ -155,13 +174,13 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="w-full max-w-xl space-y-8 sm:space-y-10 lg:space-y-6"
+          className="w-full max-w-xl space-y-8 sm:space-y-9 lg:space-y-6"
         >
           <div className="space-y-2 text-center lg:text-left">
             <h2 className="text-3xl font-medium tracking-tight text-white">
               {mode === "signup" ? "Create New Profile" : "Welcome Back"}
             </h2>
-            <p className="text-sm text-white/40">
+            <p className="text-sm text-white/50">
               {mode === "signup"
                 ? "Input your basic details to begin the journey."
                 : "Sign in to access your verified analyses and saved reports."}
@@ -181,11 +200,12 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
             />
           </div>
 
-          <div className="relative flex items-center justify-center">
-            <div className="w-full border-t border-white/10" />
-            <span className="bg-black px-4 text-xs font-medium uppercase tracking-widest text-white/40">
+          <div className="flex items-center gap-4">
+            <div className="h-px flex-1 bg-white/15" />
+            <span className="text-xs font-medium uppercase tracking-widest text-white/40">
               Or
             </span>
+            <div className="h-px flex-1 bg-white/15" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -230,13 +250,13 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="h-11 w-full rounded-xl border-none bg-brand-gray px-4 pr-11 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-white/20"
+                  className="h-11 w-full rounded-xl border border-white/10 bg-brand-gray px-4 pr-11 text-sm text-white placeholder:text-white/25 focus:border-white/25 focus:outline-none focus:ring-2 focus:ring-white/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 transition hover:text-white"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -245,7 +265,7 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
                   )}
                 </button>
               </div>
-              <p className="text-xs text-white/40">Requires at least 8 symbols.</p>
+              <p className="text-xs text-white/45">Requires at least 8 symbols.</p>
             </div>
 
             {error && (
@@ -299,13 +319,13 @@ function StepItem({
     <div
       className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
         active
-          ? "border border-white bg-white text-black"
-          : "border-none bg-brand-gray text-white"
+          ? "border border-white bg-white text-black shadow-lg"
+          : "border border-white/10 bg-brand-gray/90 text-white"
       }`}
     >
       <span
         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-          active ? "bg-black text-white" : "bg-white/10 text-white/40"
+          active ? "bg-black text-white" : "bg-white/10 text-white/50"
         }`}
       >
         {number}
@@ -328,7 +348,7 @@ function SocialButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-black text-sm font-medium text-white transition hover:bg-white/5"
+      className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-black text-sm font-medium text-white transition hover:bg-white/5"
     >
       {icon}
       <span>{label}</span>
@@ -362,7 +382,7 @@ function InputGroup({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-11 w-full rounded-xl border-none bg-brand-gray px-4 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-white/20"
+        className="h-11 w-full rounded-xl border border-white/10 bg-brand-gray px-4 text-sm text-white placeholder:text-white/25 focus:border-white/25 focus:outline-none focus:ring-2 focus:ring-white/20"
       />
     </div>
   );
