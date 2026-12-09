@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Activity,
   AlertTriangle,
-  ArrowRight,
   CheckCircle2,
   ClipboardCheck,
   Cpu,
@@ -197,9 +196,6 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
                   className="liquid-cta inline-flex items-center gap-3 rounded-[16px] px-6 py-3.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.02]"
                 >
                   <span>Get Started Now</span>
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#0084FF]">
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
                 </button>
 
                 <a
@@ -463,7 +459,6 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
                 className="liquid-cta inline-flex items-center gap-2 rounded-[14px] px-5 py-2.5 text-sm font-semibold text-white transition hover:scale-[1.02]"
               >
                 <span>Open Live Dashboard</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -647,9 +642,6 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
                 className="liquid-cta relative z-10 mt-7 inline-flex items-center gap-3 rounded-[16px] px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
               >
                 <span>Get Started Now</span>
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#0084FF]">
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
               </button>
             </div>
           </div>

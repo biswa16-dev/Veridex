@@ -1,6 +1,5 @@
 import {
   Activity,
-  ArrowRight,
   Bookmark,
   CheckCircle2,
   Clock,
@@ -168,7 +167,6 @@ export function OverviewView({
                 className="liquid-cta mt-4 inline-flex items-center gap-1.5 rounded-[14px] px-4 py-2 text-xs font-semibold text-white"
               >
                 <span>Start First Analysis</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           ) : (
@@ -197,7 +195,6 @@ export function OverviewView({
                       </p>
                       <p className="mt-1 line-clamp-1 text-xs text-[#475569]">{item.summary}</p>
                     </div>
-                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[#0084FF]" aria-hidden="true" />
                   </button>
                 </li>
               ))}

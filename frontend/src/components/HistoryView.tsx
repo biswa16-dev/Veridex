@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowUpDown,
   Bookmark,
   ExternalLink,
   Search,
@@ -100,10 +99,9 @@ export function HistoryView({
         <button
           type="button"
           onClick={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 bg-white/90 px-3.5 py-2 text-sm font-medium text-[#0F172A] hover:border-[#0084FF]/40"
+          className="inline-flex items-center rounded-xl border border-black/10 bg-white/90 px-3.5 py-2 text-sm font-medium text-[#0F172A] hover:border-[#0084FF]/40"
         >
-          <ArrowUpDown className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />
-          <span>{sortOrder === "desc" ? "Newest First" : "Oldest First"}</span>
+          <span>{sortOrder === "desc" ? "Sort: Newest First" : "Sort: Oldest First"}</span>
         </button>
       </div>
 

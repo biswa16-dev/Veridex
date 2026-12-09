@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Menu, ShieldCheck, X } from "lucide-react";
+import { Menu, ShieldCheck, X } from "lucide-react";
 
 interface NavbarProps {
   onStartProcessing: () => void;
@@ -53,15 +53,13 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
             className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/25 px-4 py-2 text-sm font-medium text-[#0F172A] shadow-[inset_0_1px_2px_rgba(255,255,255,0.6)] backdrop-blur-md transition hover:bg-white/50"
           >
             <span>{userLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5 text-[#0084FF]" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onStartProcessing}
-            className="liquid-cta inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
+            className="liquid-cta inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
           >
             <span>Open App</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 

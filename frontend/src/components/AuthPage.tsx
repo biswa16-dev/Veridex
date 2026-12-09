@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Chrome, Circle, Eye, EyeOff, Github } from "lucide-react";
+import { Chrome, Circle, Eye, EyeOff, Github } from "lucide-react";
 import {
   authInstance,
   createUserWithEmailAndPassword,
@@ -146,9 +146,8 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
         <button
           type="button"
           onClick={onBack}
-          className="absolute right-6 top-6 inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-black px-3 py-1.5 text-xs font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+          className="absolute right-6 top-6 inline-flex items-center rounded-xl border border-white/10 bg-black px-3.5 py-1.5 text-xs font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Veridex</span>
         </button>
 
