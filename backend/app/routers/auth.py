@@ -206,6 +206,10 @@ async def get_me(user: AuthenticatedUser = Depends(get_current_user)) -> dict[st
     }
 
 
+def _frontend_redirect_base() -> str:
+    return get_settings().frontend_url.strip().rstrip("/")
+
+
 def _resolve_google_redirect_uri(request: Request) -> str:
     settings = get_settings()
     if settings.google_redirect_uri.strip():
@@ -251,9 +255,10 @@ async def google_oauth_callback(
     error: str | None = Query(default=None),
 ) -> RedirectResponse:
     """Handle Google OAuth 2.0 callback, verify CSRF state, and issue a Veridex token."""
+    frontend_base = _frontend_redirect_base()
     if error or not code or not state:
         msg = urlencode({"oauth_error": error or "Google authentication was cancelled."})
-        return RedirectResponse(url=f"/#{msg}", status_code=302)
+        return RedirectResponse(url=f"{frontend_base}/#{msg}", status_code=302)
 
     claims = verify_signed_token(state)
     if claims.get("scope") != "oauth_state":
@@ -285,12 +290,12 @@ async def google_oauth_callback(
     )
     if token_resp.status_code != 200:
         msg = urlencode({"oauth_error": "Failed to exchange Google authorization code."})
-        return RedirectResponse(url=f"/#{msg}", status_code=302)
+        return RedirectResponse(url=f"{frontend_base}/#{msg}", status_code=302)
 
     access_token = token_resp.json().get("access_token")
     if not access_token:
         msg = urlencode({"oauth_error": "Missing Google access token."})
-        return RedirectResponse(url=f"/#{msg}", status_code=302)
+        return RedirectResponse(url=f"{frontend_base}/#{msg}", status_code=302)
 
     userinfo_resp = await http_client.get(
         "https://openidconnect.googleapis.com/v1/userinfo",
@@ -299,12 +304,12 @@ async def google_oauth_callback(
     )
     if userinfo_resp.status_code != 200:
         msg = urlencode({"oauth_error": "Could not retrieve Google account profile."})
-        return RedirectResponse(url=f"/#{msg}", status_code=302)
+        return RedirectResponse(url=f"{frontend_base}/#{msg}", status_code=302)
 
     info = userinfo_resp.json()
     if not info.get("email") or not info.get("email_verified"):
         msg = urlencode({"oauth_error": "Google account email must be verified."})
-        return RedirectResponse(url=f"/#{msg}", status_code=302)
+        return RedirectResponse(url=f"{frontend_base}/#{msg}", status_code=302)
 
     store = await get_user_store()
     user = await store.upsert_google_user(
@@ -318,4 +323,4 @@ async def google_oauth_callback(
         ttl_minutes=1440,
     )
     fragment = urlencode({"oauth_token": vx_token, "oauth_name": display_name})
-    return RedirectResponse(url=f"/#{fragment}", status_code=302)
+    return RedirectResponse(url=f"{frontend_base}/#{fragment}", status_code=302)

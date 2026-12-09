@@ -173,7 +173,15 @@ class ReverseProxyFirewallMiddleware(BaseHTTPMiddleware):
                 origin_authority = origin_parsed.netloc
                 allowed_set = {o.rstrip("/").lower() for o in settings.cors_origins}
                 same_host = bool(req_host and origin_authority == req_host)
-                if not same_host and origin.strip().rstrip("/").lower() not in allowed_set:
+                regex_ok = bool(
+                    settings.cors_origin_regex
+                    and re.fullmatch(settings.cors_origin_regex, origin.strip(), re.IGNORECASE)
+                )
+                if (
+                    not same_host
+                    and not regex_ok
+                    and origin.strip().rstrip("/").lower() not in allowed_set
+                ):
                     return JSONResponse(
                         status_code=status.HTTP_403_FORBIDDEN,
                         content={"detail": "Cross-origin state-changing request blocked."},
@@ -199,7 +207,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
-        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        response.headers["Cross-Origin-Resource-Policy"] = (
+            "cross-origin" if request.url.path.startswith("/api/") else "same-origin"
+        )
         response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = (

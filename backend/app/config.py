@@ -1,8 +1,10 @@
 """Application configuration using Pydantic BaseSettings."""
 
+import os
 import secrets
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,10 +29,12 @@ class Settings(BaseSettings):
 
     # Security & Efficiency
     auth_secret_key: str = secrets.token_hex(32)
+    frontend_url: str = ""
     allowed_origins: str = "http://localhost:5173,http://localhost:8080"
+    cors_origin_regex: str = ""
     allowed_hosts: str = "*"
     trust_proxy_headers: bool = True
-    trusted_proxy_ips: str = "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+    trusted_proxy_ips: str = "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10"
     outbound_proxy_url: str = ""
     blocked_egress_domains: str = "metadata.google.internal,metadata,169.254.169.254"
     max_json_body_bytes: int = 1_048_576
@@ -55,6 +59,13 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def _configure_serverless_storage(self) -> "Settings":
+        """Use writable /tmp storage path when running inside Vercel Serverless."""
+        if os.environ.get("VERCEL") and self.sqlite_db_path == "./veridex.db":
+            self.sqlite_db_path = "/tmp/veridex.db"
+        return self
 
     @property
     def cors_origins(self) -> list[str]:

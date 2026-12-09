@@ -174,6 +174,7 @@ async def test_reverse_proxy_firewall_blocks_probes_httpoxy_and_csrf(tmp_path, m
             assert probe.status_code == 403
             assert probe.headers["x-content-type-options"] == "nosniff"
             assert probe.headers["x-frame-options"] == "DENY"
+            assert probe.headers["cross-origin-resource-policy"] == "same-origin"
 
             # 2. HTTPoxy Proxy header blocked with 403
             httpoxy = await ac.get("/api/health", headers={"Proxy": "http://evil.example:8888"})
@@ -191,7 +192,7 @@ async def test_reverse_proxy_firewall_blocks_probes_httpoxy_and_csrf(tmp_path, m
             health = await ac.get("/api/health")
             assert health.status_code == 200
             assert "no-store" in health.headers["cache-control"]
-            assert health.headers["cross-origin-resource-policy"] == "same-origin"
+            assert health.headers["cross-origin-resource-policy"] == "cross-origin"
             assert health.headers["x-proxy-layer"] == "Veridex-Reverse-Gateway"
             assert health.json()["security_proxies"]["reverse_proxy_firewall"] is True
             assert health.json()["security_proxies"]["forward_proxy_egress_guard"] is True

@@ -53,6 +53,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
+        allow_origin_regex=settings.cors_origin_regex or None,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Guest-Id"],
@@ -83,6 +84,16 @@ def create_app() -> FastAPI:
             if full_path and candidate.is_file() and candidate.is_relative_to(static_dir.resolve()):
                 return FileResponse(str(candidate))
             return FileResponse(str(static_dir / "index.html"))
+    else:
+        @app.get("/", include_in_schema=False)
+        async def api_root():
+            return {
+                "service": settings.app_name,
+                "version": settings.app_version,
+                "status": "ok",
+                "health": "/api/health",
+                "docs": "/docs",
+            }
 
     return app
 

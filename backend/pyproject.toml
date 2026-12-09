@@ -1,3 +1,22 @@
+[project]
+name = "veridex-backend"
+version = "1.0.0"
+description = "Veridex AI-Powered Intelligence & Evidence-Verified Action Platform Backend"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi==0.115.12",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.11.3",
+    "pydantic-settings==2.8.1",
+    "google-genai==1.12.1",
+    "httpx==0.28.1",
+    "beautifulsoup4==4.13.3",
+    "python-multipart==0.0.20",
+    "slowapi==0.1.9",
+    "firebase-admin==6.7.0",
+    "aiosqlite==0.21.0",
+]
+
 [tool.ruff]
 target-version = "py312"
 line-length = 100
