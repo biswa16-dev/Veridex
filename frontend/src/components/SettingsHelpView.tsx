@@ -1,0 +1,117 @@
+import { Cpu, HelpCircle, ShieldCheck } from "lucide-react";
+import type { HealthResponse } from "../types/veridex";
+
+interface SettingsHelpViewProps {
+  mode: "settings" | "help";
+  health: HealthResponse | null;
+  highContrast: boolean;
+  onToggleHighContrast: () => void;
+  guestId: string;
+}
+
+export function SettingsHelpView({
+  mode,
+  health,
+  highContrast,
+  onToggleHighContrast,
+  guestId,
+}: SettingsHelpViewProps) {
+  if (mode === "help") {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div className="flex items-center gap-2.5">
+          <HelpCircle className="h-6 w-6 text-[#0084FF]" aria-hidden="true" />
+          <h1 className="font-display text-2xl font-bold text-[#0F172A]">Help &amp; Support</h1>
+        </div>
+        <div className="liquid-glass-card space-y-4 rounded-[24px] p-6 text-sm text-[#475569]">
+          <div>
+            <h2 className="font-display text-base font-bold text-[#0F172A]">
+              How Veridex Verifies Claims
+            </h2>
+            <p className="mt-1 leading-relaxed">
+              Every input goes through Gemini structured extraction first, followed by an
+              independent claim evaluation stage. If Google Search Grounding retrieves real web
+              sources, links are attached. If no external evidence is retrieved, claims are
+              strictly labeled <strong className="text-amber-800">Unverified</strong>—Veridex never
+              invents sources.
+            </p>
+          </div>
+          <div>
+            <h2 className="font-display text-base font-bold text-[#0F172A]">
+              Emergency Disclaimer
+            </h2>
+            <p className="mt-1 leading-relaxed">
+              For immediate life-threatening emergencies, always call your local emergency number
+              (such as 112 or 911) directly. Veridex assists with organization and verification but
+              is not a substitute for emergency services or medical professionals.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <h1 className="font-display text-2xl font-bold text-[#0F172A]">Workspace Settings</h1>
+
+      <div className="liquid-glass-card space-y-4 rounded-[24px] p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-bold text-[#0F172A]">High-Contrast Accessibility Mode</h2>
+            <p className="text-xs text-[#475569]">
+              Enhances UI contrast across cards, borders, and verification badges.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={highContrast}
+            onClick={onToggleHighContrast}
+            className={`rounded-xl px-4 py-2 text-xs font-semibold ${
+              highContrast
+                ? "liquid-cta text-white"
+                : "border border-black/10 bg-white text-[#0F172A]"
+            }`}
+          >
+            {highContrast ? "Enabled" : "Disabled"}
+          </button>
+        </div>
+
+        <div className="border-t border-black/10 pt-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+            <Cpu className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />
+            <span>Backend Runtime Status</span>
+          </div>
+          <dl className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
+            <div className="rounded-xl border border-black/10 bg-white/90 p-3">
+              <dt className="text-[#64748B]">Gemini Model</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#0F172A]">
+                {health?.model || "gemini-3.5-flash"}
+              </dd>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white/90 p-3">
+              <dt className="text-[#64748B]">API Key Status</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#0F172A]">
+                {health?.gemini_configured ? "Configured (Server-side)" : "Not Configured"}
+              </dd>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white/90 p-3">
+              <dt className="text-[#64748B]">Storage Backend</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#0F172A]">
+                {health?.storage_backend || "sqlite"}
+              </dd>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white/90 p-3">
+              <dt className="text-[#64748B]">Active Session Scope</dt>
+              <dd className="mt-0.5 flex items-center gap-1 font-mono font-semibold text-[#0084FF]">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{guestId}</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  );
+}

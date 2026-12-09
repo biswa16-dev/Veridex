@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fustat", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #0084ff;
+    outline-offset: 2px;
+  }
+}
+
+.liquid-glass-nav {
+  backdrop-filter: blur(50px);
+  -webkit-backdrop-filter: blur(50px);
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow:
+    inset 0px 4px 4px 0px rgba(255, 255, 255, 0.25),
+    0px 10px 35px rgba(15, 23, 42, 0.06);
+}
+
+.liquid-glass-card {
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  box-shadow:
+    inset 0px 4px 4px 0px rgba(255, 255, 255, 0.65),
+    0px 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+.liquid-cta {
+  background: rgba(0, 132, 255, 0.8);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  box-shadow:
+    inset 0px 4px 4px 0px rgba(255, 255, 255, 0.35),
+    0px 12px 28px rgba(0, 132, 255, 0.28);
+}
+
+.orb-video-grade {
+  mix-blend-mode: screen;
+  filter: hue-rotate(-55deg) saturate(250%) brightness(1.2) contrast(1.1);
+}
+
+.high-contrast {
+  filter: contrast(1.15);
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}

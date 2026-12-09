@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /analyses/{analysisId} {
+      allow read, update, delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    match /reports/{reportId} {
+      allow read, update, delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    match /claims/{claimId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Written exclusively via authenticated backend Admin SDK
+    }
+
+    match /recommendations/{recId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Written exclusively via authenticated backend Admin SDK
+    }
+  }
+}
