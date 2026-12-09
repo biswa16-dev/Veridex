@@ -167,7 +167,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
           </div>
 
           {/* Trusted Logos Strip (5 grayscale SVGs, gap-[100px] on lg) */}
-          <div className="mt-16 border-t border-black/10 pt-10 text-center">
+          <div className="mt-16 pt-10 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
               Trusted by Top-tier product &amp; response ecosystems
             </p>
@@ -201,7 +201,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
         </section>
 
         {/* Solution Section */}
-        <section className="border-t border-black/10 bg-[#F8FAFC]/80 py-16 sm:py-20">
+        <section className="py-16 sm:py-20">
           <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-4 sm:px-8 lg:grid-cols-2">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
@@ -240,7 +240,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
         </section>
 
         {/* Core Capabilities */}
-        <section id="features" className="border-t border-black/10 py-16 sm:py-20">
+        <section id="features" className="py-16 sm:py-20">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
             <div className="max-w-2xl">
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
@@ -274,7 +274,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
         </section>
 
         {/* Section 7: Use Cases */}
-        <section id="use-cases" className="border-t border-black/10 bg-[#F8FAFC]/80 py-16 sm:py-20">
+        <section id="use-cases" className="py-16 sm:py-20">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
             <div className="max-w-2xl">
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
@@ -316,7 +316,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
         </section>
 
         {/* Section 8: Live Product Preview */}
-        <section id="preview" className="border-t border-black/10 py-16 sm:py-20">
+        <section id="preview" className="py-16 sm:py-20">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -408,7 +408,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
         </section>
 
         {/* Section 9: Trust and Transparency */}
-        <section id="trust" className="border-t border-black/10 bg-[#F8FAFC]/80 py-16 sm:py-20">
+        <section id="trust" className="py-16 sm:py-20">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
             <div className="max-w-2xl">
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
@@ -470,7 +470,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-black/10 bg-[#F8FAFC] py-10">
+      <footer className="py-10">
         <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-8">
           <div>
             <p className="font-display text-base font-bold text-[#0F172A]">
