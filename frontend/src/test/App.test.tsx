@@ -206,4 +206,20 @@ describe("Veridex Frontend & Accessibility", () => {
     expect(screen.getByText("Flood Report Sector 4")).toBeInTheDocument();
     expect(screen.queryByText("Clinic Note Summary")).not.toBeInTheDocument();
   });
+
+  it("opens the two-column Sign Up page and validates password length", async () => {
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Sign Up/i })[0]);
+
+    expect(screen.getByRole("heading", { name: /Join Veridex/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Create New Profile/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/First Name/i), { target: { value: "Aarav" } });
+    fireEvent.change(screen.getByLabelText(/Last Name/i), { target: { value: "Sharma" } });
+    fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: "aarav@veridex.app" } });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: "short" } });
+    fireEvent.click(screen.getByRole("button", { name: /Create Account/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/at least 8 symbols/i);
+  });
 });

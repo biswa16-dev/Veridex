@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { AuthModal } from "./components/AuthModal";
+import { AuthPage } from "./components/AuthPage";
 import { DashboardShell, type DashboardTab } from "./components/DashboardShell";
 import { LandingPage } from "./components/LandingPage";
 import { getOrCreateGuestId, veridexApi } from "./lib/api";
@@ -30,12 +30,19 @@ const SettingsHelpView = lazy(() =>
 );
 
 export function App() {
-  const [surface, setSurface] = useState<"landing" | "dashboard">("landing");
+  const [surface, setSurface] = useState<"landing" | "auth" | "dashboard">("landing");
+  const [returnSurface, setReturnSurface] = useState<"landing" | "dashboard">("landing");
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
+  const [profileName, setProfileName] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem("veridex_profile_name");
+    } catch {
+      return null;
+    }
+  });
   const [guestId] = useState<string>(() => getOrCreateGuestId());
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -76,6 +83,11 @@ export function App() {
   const openDashboardAt = (tab: DashboardTab) => {
     setSurface("dashboard");
     setActiveTab(tab);
+  };
+
+  const openAuthPage = (from: "landing" | "dashboard") => {
+    setReturnSurface(from);
+    setSurface("auth");
   };
 
   const handleAnalysisComplete = (report: AnalysisReport) => {
@@ -122,91 +134,98 @@ export function App() {
     setActiveReport(updated);
   };
 
-  const userLabel = user?.email ? user.email.split("@")[0] : "Guest Session";
+  const userLabel = user?.email
+    ? user.email.split("@")[0]
+    : profileName || "Guest Session";
+
+  if (surface === "auth") {
+    return (
+      <AuthPage
+        onSuccess={(name) => {
+          setProfileName(name);
+          openDashboardAt("overview");
+        }}
+        onBack={() => setSurface(returnSurface)}
+      />
+    );
+  }
+
+  if (surface === "landing") {
+    return (
+      <LandingPage
+        onStartProcessing={() => openDashboardAt("new")}
+        onOpenAuth={() => openAuthPage("landing")}
+        userLabel={user || profileName ? userLabel : "Sign Up"}
+      />
+    );
+  }
 
   return (
-    <>
-      {surface === "landing" ? (
-        <LandingPage
-          onStartProcessing={() => openDashboardAt("new")}
-          onOpenAuth={() => setAuthModalOpen(true)}
-          userLabel={user ? userLabel : "Sign In"}
-        />
-      ) : (
-        <DashboardShell
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          onBackToSite={() => setSurface("landing")}
-          onOpenAuth={() => setAuthModalOpen(true)}
-          userLabel={userLabel}
-          highContrast={highContrast}
-          onToggleHighContrast={() => setHighContrast((c) => !c)}
-          hasActiveReport={Boolean(activeReport)}
-          geminiConfigured={Boolean(health?.gemini_configured)}
-        >
-          <Suspense
-            fallback={
-              <div className="flex items-center gap-2 py-12 text-sm text-[#475569]">
-                <Loader2 className="h-4 w-4 animate-spin text-[#0084FF]" aria-hidden="true" />
-                <span>Loading workspace view...</span>
-              </div>
-            }
-          >
-            {activeTab === "overview" && (
-              <OverviewView
-                overview={overview}
-                health={health}
-                loading={loadingData}
-                onStartNew={() => setActiveTab("new")}
-                onOpenReport={handleOpenReport}
-              />
-            )}
+    <DashboardShell
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      onBackToSite={() => setSurface("landing")}
+      onOpenAuth={() => openAuthPage("dashboard")}
+      userLabel={userLabel}
+      highContrast={highContrast}
+      onToggleHighContrast={() => setHighContrast((c) => !c)}
+      hasActiveReport={Boolean(activeReport)}
+      geminiConfigured={Boolean(health?.gemini_configured)}
+    >
+      <Suspense
+        fallback={
+          <div className="flex items-center gap-2 py-12 text-sm text-[#475569]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#0084FF]" aria-hidden="true" />
+            <span>Loading workspace view...</span>
+          </div>
+        }
+      >
+        {activeTab === "overview" && (
+          <OverviewView
+            overview={overview}
+            health={health}
+            loading={loadingData}
+            onStartNew={() => setActiveTab("new")}
+            onOpenReport={handleOpenReport}
+          />
+        )}
 
-            {activeTab === "new" && (
-              <NewAnalysisView onAnalysisComplete={handleAnalysisComplete} />
-            )}
+        {activeTab === "new" && (
+          <NewAnalysisView onAnalysisComplete={handleAnalysisComplete} />
+        )}
 
-            {activeTab === "results" && activeReport && (
-              <ResultsView
-                report={activeReport}
-                onToggleSave={handleToggleSave}
-                onToggleChecklist={handleToggleChecklist}
-                onSaveForm={handleSaveForm}
-                onStartNew={() => setActiveTab("new")}
-              />
-            )}
+        {activeTab === "results" && activeReport && (
+          <ResultsView
+            report={activeReport}
+            onToggleSave={handleToggleSave}
+            onToggleChecklist={handleToggleChecklist}
+            onSaveForm={handleSaveForm}
+            onStartNew={() => setActiveTab("new")}
+          />
+        )}
 
-            {(activeTab === "history" || activeTab === "saved") && (
-              <HistoryView
-                items={historyItems}
-                savedOnlyMode={activeTab === "saved"}
-                loading={loadingData}
-                onOpenReport={handleOpenReport}
-                onToggleSave={handleToggleSave}
-                onDelete={handleDeleteReport}
-              />
-            )}
+        {(activeTab === "history" || activeTab === "saved") && (
+          <HistoryView
+            items={historyItems}
+            savedOnlyMode={activeTab === "saved"}
+            loading={loadingData}
+            onOpenReport={handleOpenReport}
+            onToggleSave={handleToggleSave}
+            onDelete={handleDeleteReport}
+          />
+        )}
 
-            {(activeTab === "settings" || activeTab === "help") && (
-              <SettingsHelpView
-                mode={activeTab}
-                health={health}
-                highContrast={highContrast}
-                onToggleHighContrast={() => setHighContrast((c) => !c)}
-                guestId={guestId}
-              />
-            )}
-          </Suspense>
-        </DashboardShell>
-      )}
-
-      <AuthModal
-        open={authModalOpen}
-        user={user}
-        guestId={guestId}
-        onClose={() => setAuthModalOpen(false)}
-      />
-    </>
+        {(activeTab === "settings" || activeTab === "help") && (
+          <SettingsHelpView
+            mode={activeTab}
+            health={health}
+            highContrast={highContrast}
+            onToggleHighContrast={() => setHighContrast((c) => !c)}
+            guestId={guestId}
+          />
+        )}
+      </Suspense>
+    </DashboardShell>
   );
 }
 
