@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
   ExternalLink,
@@ -10,6 +10,7 @@ import type { AnalysisSummaryItem } from "../types/veridex";
 interface HistoryViewProps {
   items: AnalysisSummaryItem[];
   savedOnlyMode?: boolean;
+  externalSearch?: string;
   loading: boolean;
   onOpenReport: (analysisId: string) => void;
   onToggleSave: (analysisId: string, nextSaved: boolean) => Promise<void>;
@@ -19,14 +20,19 @@ interface HistoryViewProps {
 export function HistoryView({
   items,
   savedOnlyMode = false,
+  externalSearch = "",
   loading,
   onOpenReport,
   onToggleSave,
   onDelete,
 }: HistoryViewProps) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(externalSearch);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
+
+  useEffect(() => {
+    if (externalSearch) setSearch(externalSearch);
+  }, [externalSearch]);
 
   const categories = useMemo(
     () => Array.from(new Set(items.map((i) => i.category))).sort(),
@@ -66,7 +72,7 @@ export function HistoryView({
       </div>
 
       {/* Filters Bar */}
-      <div className="liquid-glass-card flex flex-wrap items-center gap-3 rounded-[20px] p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="relative min-w-[220px] flex-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
@@ -108,7 +114,7 @@ export function HistoryView({
       {loading ? (
         <p className="text-sm text-[#475569]">Loading reports...</p>
       ) : filtered.length === 0 ? (
-        <div className="liquid-glass-card rounded-[20px] p-10 text-center">
+        <div className="rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center">
           <p className="text-sm text-[#475569]">
             {savedOnlyMode
               ? "No saved reports yet. Open any analysis and click Save Report to bookmark it."
@@ -120,7 +126,7 @@ export function HistoryView({
           {filtered.map((item) => (
             <article
               key={item.analysis_id}
-              className="liquid-glass-card flex flex-col justify-between gap-4 rounded-[20px] p-5 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-slate-300 sm:flex-row sm:items-center"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -164,7 +170,7 @@ export function HistoryView({
                 <button
                   type="button"
                   onClick={() => onOpenReport(item.analysis_id)}
-                  className="liquid-cta inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-xs font-semibold text-white"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E293B]"
                 >
                   <span>Open</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

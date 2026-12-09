@@ -3,13 +3,19 @@ import { Loader2 } from "lucide-react";
 import { AuthPage } from "./components/AuthPage";
 import { DashboardShell, type DashboardTab } from "./components/DashboardShell";
 import { LandingPage } from "./components/LandingPage";
-import { getOrCreateGuestId, setAuthSession, veridexApi } from "./lib/api";
-import { authInstance, onAuthStateChanged, type User } from "./lib/firebase";
+import {
+  clearAuthSession,
+  getOrCreateGuestId,
+  setAuthSession,
+  veridexApi,
+} from "./lib/api";
+import { authInstance, onAuthStateChanged, signOut, type User } from "./lib/firebase";
 import type {
   AnalysisReport,
   AnalysisSummaryItem,
   FormFieldItem,
   HealthResponse,
+  InputType,
   OverviewStats,
 } from "./types/veridex";
 
@@ -33,6 +39,8 @@ export function App() {
   const [surface, setSurface] = useState<"landing" | "auth" | "dashboard">("landing");
   const [returnSurface, setReturnSurface] = useState<"landing" | "dashboard">("landing");
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const [newInputMode, setNewInputMode] = useState<InputType>("text");
+  const [quickSearch, setQuickSearch] = useState("");
   const [highContrast, setHighContrast] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
@@ -96,9 +104,12 @@ export function App() {
     if (surface === "dashboard") {
       void refreshWorkspaceData();
     }
-  }, [surface, user, refreshWorkspaceData]);
+  }, [surface, user, profileName, refreshWorkspaceData]);
 
-  const openDashboardAt = (tab: DashboardTab) => {
+  const openDashboardAt = (tab: DashboardTab, mode: InputType = "text") => {
+    if (tab === "new") {
+      setNewInputMode(mode);
+    }
     setSurface("dashboard");
     setActiveTab(tab);
   };
@@ -106,6 +117,16 @@ export function App() {
   const openAuthPage = (from: "landing" | "dashboard") => {
     setReturnSurface(from);
     setSurface("auth");
+  };
+
+  const handleSignOut = async () => {
+    clearAuthSession();
+    setProfileName(null);
+    setActiveReport(null);
+    if (authInstance) {
+      await signOut(authInstance).catch(() => undefined);
+    }
+    setSurface("landing");
   };
 
   const handleAnalysisComplete = (report: AnalysisReport) => {
@@ -152,6 +173,7 @@ export function App() {
     setActiveReport(updated);
   };
 
+  const isSignedIn = Boolean(user || profileName);
   const userLabel = user?.email
     ? user.email.split("@")[0]
     : profileName || "Guest Session";
@@ -171,9 +193,9 @@ export function App() {
   if (surface === "landing") {
     return (
       <LandingPage
-        onStartProcessing={() => openDashboardAt("new")}
+        onStartProcessing={() => openDashboardAt("new", "text")}
         onOpenAuth={() => openAuthPage("landing")}
-        userLabel={user || profileName ? userLabel : "Sign Up"}
+        userLabel={isSignedIn ? userLabel : "Sign Up"}
       />
     );
   }
@@ -181,18 +203,22 @@ export function App() {
   return (
     <DashboardShell
       activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={(tab) => openDashboardAt(tab)}
       onBackToSite={() => setSurface("landing")}
       onOpenAuth={() => openAuthPage("dashboard")}
+      onSignOut={handleSignOut}
+      isSignedIn={isSignedIn}
       userLabel={userLabel}
       highContrast={highContrast}
       onToggleHighContrast={() => setHighContrast((c) => !c)}
       hasActiveReport={Boolean(activeReport)}
       geminiConfigured={Boolean(health?.gemini_configured)}
+      quickSearch={quickSearch}
+      onQuickSearchChange={setQuickSearch}
     >
       <Suspense
         fallback={
-          <div className="flex items-center gap-2 py-12 text-sm text-[#475569]">
+          <div className="flex items-center gap-2 py-12 text-sm text-slate-500">
             <Loader2 className="h-4 w-4 animate-spin text-[#0084FF]" aria-hidden="true" />
             <span>Loading workspace view...</span>
           </div>
@@ -203,13 +229,16 @@ export function App() {
             overview={overview}
             health={health}
             loading={loadingData}
-            onStartNew={() => setActiveTab("new")}
+            onStartNew={(mode) => openDashboardAt("new", mode || "text")}
             onOpenReport={handleOpenReport}
           />
         )}
 
         {activeTab === "new" && (
-          <NewAnalysisView onAnalysisComplete={handleAnalysisComplete} />
+          <NewAnalysisView
+            initialInputType={newInputMode}
+            onAnalysisComplete={handleAnalysisComplete}
+          />
         )}
 
         {activeTab === "results" && activeReport && (
@@ -218,7 +247,7 @@ export function App() {
             onToggleSave={handleToggleSave}
             onToggleChecklist={handleToggleChecklist}
             onSaveForm={handleSaveForm}
-            onStartNew={() => setActiveTab("new")}
+            onStartNew={() => openDashboardAt("new", "text")}
           />
         )}
 
@@ -226,6 +255,7 @@ export function App() {
           <HistoryView
             items={historyItems}
             savedOnlyMode={activeTab === "saved"}
+            externalSearch={quickSearch}
             loading={loadingData}
             onOpenReport={handleOpenReport}
             onToggleSave={handleToggleSave}

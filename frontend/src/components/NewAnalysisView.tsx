@@ -23,6 +23,7 @@ import {
 import type { AnalysisReport, InputType } from "../types/veridex";
 
 interface NewAnalysisViewProps {
+  initialInputType?: InputType;
   onAnalysisComplete: (report: AnalysisReport) => void;
 }
 
@@ -38,8 +39,11 @@ const PIPELINE_STEPS = [
 const BAR_COUNT = 28;
 const IDLE_BARS = Array.from({ length: BAR_COUNT }, (_, i) => 12 + ((i * 7) % 16));
 
-export function NewAnalysisView({ onAnalysisComplete }: NewAnalysisViewProps) {
-  const [inputType, setInputType] = useState<InputType>("text");
+export function NewAnalysisView({
+  initialInputType = "text",
+  onAnalysisComplete,
+}: NewAnalysisViewProps) {
+  const [inputType, setInputType] = useState<InputType>(initialInputType);
   const [textContent, setTextContent] = useState("");
   const [urlContent, setUrlContent] = useState("");
   const [contextHint, setContextHint] = useState("");
@@ -87,6 +91,10 @@ export function NewAnalysisView({ onAnalysisComplete }: NewAnalysisViewProps) {
     }
     setFreqBars(IDLE_BARS);
   };
+
+  useEffect(() => {
+    setInputType(initialInputType);
+  }, [initialInputType]);
 
   useEffect(() => {
     if (!submitting) {
@@ -357,7 +365,7 @@ export function NewAnalysisView({ onAnalysisComplete }: NewAnalysisViewProps) {
       <div
         role="tablist"
         aria-label="Input method"
-        className="liquid-glass-card grid grid-cols-2 gap-2 rounded-[18px] p-1.5 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:grid-cols-4"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -372,20 +380,23 @@ export function NewAnalysisView({ onAnalysisComplete }: NewAnalysisViewProps) {
                 setInputType(tab.id);
                 setError(null);
               }}
-              className={`flex items-center justify-center gap-2 rounded-[12px] px-3 py-2.5 text-sm font-semibold transition ${
+              className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
                 active
-                  ? "liquid-cta text-white"
-                  : "text-[#475569] hover:bg-[#0084FF]/8 hover:text-[#0F172A]"
+                  ? "bg-[#0F172A] text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
+              <Icon className={`h-4 w-4 ${active ? "text-[#60B1FF]" : ""}`} aria-hidden="true" />
               <span>{tab.label}</span>
             </button>
           );
         })}
       </div>
 
-      <form onSubmit={handleSubmit} className="liquid-glass-card space-y-5 rounded-[24px] p-6">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-5 rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+      >
         {inputType === "text" && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -692,7 +703,7 @@ export function NewAnalysisView({ onAnalysisComplete }: NewAnalysisViewProps) {
           <button
             type="submit"
             disabled={submitting || isRecording}
-            className="liquid-cta inline-flex items-center gap-2 rounded-[16px] px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E293B] disabled:opacity-60"
           >
             {submitting ? (
               <>

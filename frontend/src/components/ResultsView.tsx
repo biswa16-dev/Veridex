@@ -158,7 +158,7 @@ export function ResultsView({
   return (
     <div className="space-y-6">
       {/* 11.1 Results Header */}
-      <header className="print-card liquid-glass-card rounded-[24px] p-6">
+      <header className="print-card rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div>
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
@@ -250,7 +250,7 @@ export function ResultsView({
             <button
               type="button"
               onClick={onStartNew}
-              className="liquid-cta inline-flex items-center gap-1.5 rounded-[12px] px-3.5 py-2 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E293B]"
             >
               <PlusCircle className="h-4 w-4" aria-hidden="true" />
               <span>New Analysis</span>
@@ -335,7 +335,7 @@ export function ResultsView({
 
       {/* 11.2 Summary & 11.3 Extracted Information */}
       {report.transcript && (
-        <section className="print-card liquid-glass-card rounded-[24px] p-6">
+        <section className="print-card rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <p className="font-mono text-xs font-semibold uppercase text-[#0084FF]">
             Voice Transcript (Extracted by Gemini)
           </p>
@@ -344,7 +344,7 @@ export function ResultsView({
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="print-card liquid-glass-card rounded-[24px] p-6 lg:col-span-7">
+        <section className="print-card rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-7">
           <h2 className="font-display text-lg font-bold text-[#0F172A]">Executive Summary</h2>
           <p className="mt-3 text-sm leading-relaxed text-[#334155]">{report.summary}</p>
           {report.keywords.length > 0 && (
@@ -361,7 +361,7 @@ export function ResultsView({
           )}
         </section>
 
-        <section className="print-card liquid-glass-card rounded-[24px] p-6 lg:col-span-5">
+        <section className="print-card rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-5">
           <h2 className="font-display text-lg font-bold text-[#0F172A]">Extracted Details</h2>
           {report.entities.length === 0 && report.events.length === 0 ? (
             <p className="mt-3 text-sm text-[#475569]">No structured entities or dated events extracted.</p>
@@ -422,7 +422,7 @@ export function ResultsView({
         </div>
 
         {report.claims.length === 0 ? (
-          <div className="liquid-glass-card rounded-[20px] p-5 text-sm text-[#475569]">
+          <div className="rounded-xl border border-slate-200/90 bg-white p-5 text-sm text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             No distinct factual claims were extracted from this input.
           </div>
         ) : (
@@ -433,7 +433,7 @@ export function ResultsView({
               return (
                 <article
                   key={claim.id || idx}
-                  className="print-card liquid-glass-card flex flex-col justify-between rounded-[20px] p-5"
+                  className="print-card flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -499,7 +499,7 @@ export function ResultsView({
       <div className="grid gap-6 lg:grid-cols-12">
         <section
           aria-labelledby="risks-heading"
-          className="print-card liquid-glass-card rounded-[24px] p-6 lg:col-span-5"
+          className="print-card rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-5"
         >
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-[#0084FF]" aria-hidden="true" />
@@ -544,7 +544,7 @@ export function ResultsView({
 
         <section
           aria-labelledby="checklist-heading"
-          className="print-card liquid-glass-card rounded-[24px] p-6 lg:col-span-7"
+          className="print-card rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-7"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -604,7 +604,7 @@ export function ResultsView({
       {formFields.length > 0 && (
         <section
           aria-labelledby="structured-form-heading"
-          className="print-card liquid-glass-card rounded-[24px] p-6"
+          className="print-card rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -625,7 +625,7 @@ export function ResultsView({
               type="button"
               onClick={handlePersistForm}
               disabled={formSaving}
-              className="liquid-cta no-print rounded-[12px] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
+              className="no-print rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
             >
               {formSaving ? "Saving..." : formSavedBanner ? "Form Saved ✓" : "Save Form Edits"}
             </button>
@@ -674,7 +674,7 @@ export function ResultsView({
 
       {/* 11.7 Missing Information & Limitations */}
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="print-card liquid-glass-card rounded-[20px] p-5">
+        <section className="print-card rounded-xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <h2 className="font-display text-base font-bold text-[#0F172A]">
             Missing Information
           </h2>
@@ -689,7 +689,7 @@ export function ResultsView({
           )}
         </section>
 
-        <section className="print-card liquid-glass-card rounded-[20px] p-5">
+        <section className="print-card rounded-xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <h2 className="font-display text-base font-bold text-[#0F172A]">
             Analysis Limitations
           </h2>

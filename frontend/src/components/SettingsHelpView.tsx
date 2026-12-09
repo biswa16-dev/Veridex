@@ -23,7 +23,7 @@ export function SettingsHelpView({
           <HelpCircle className="h-6 w-6 text-[#0084FF]" aria-hidden="true" />
           <h1 className="font-display text-2xl font-bold text-[#0F172A]">Help &amp; Support</h1>
         </div>
-        <div className="liquid-glass-card space-y-4 rounded-[24px] p-6 text-sm text-[#475569]">
+        <div className="space-y-4 rounded-xl border border-slate-200/90 bg-white p-6 text-sm text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div>
             <h2 className="font-display text-base font-bold text-[#0F172A]">
               How Veridex Verifies Claims
@@ -55,7 +55,7 @@ export function SettingsHelpView({
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="font-display text-2xl font-bold text-[#0F172A]">Workspace Settings</h1>
 
-      <div className="liquid-glass-card space-y-4 rounded-[24px] p-6">
+      <div className="space-y-4 rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-sm font-bold text-[#0F172A]">High-Contrast Accessibility Mode</h2>
@@ -68,10 +68,10 @@ export function SettingsHelpView({
             role="switch"
             aria-checked={highContrast}
             onClick={onToggleHighContrast}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold ${
+            className={`rounded-lg px-4 py-2 text-xs font-semibold ${
               highContrast
-                ? "liquid-cta text-white"
-                : "border border-black/10 bg-white text-[#0F172A]"
+                ? "bg-[#0F172A] text-white"
+                : "border border-slate-200 bg-white text-[#0F172A]"
             }`}
           >
             {highContrast ? "Enabled" : "Disabled"}
