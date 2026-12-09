@@ -14,14 +14,16 @@ from slowapi.errors import RateLimitExceeded
 
 from app.config import get_settings
 from app.middleware.security import SecurityHeadersMiddleware, limiter
-from app.routers import analyses, health
+from app.routers import analyses, auth, health
 from app.services.storage import get_storage
+from app.services.user_store import get_user_store
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize shared HTTP client pool and storage backend on startup."""
+    """Initialize shared HTTP client pool, user store, and storage backend on startup."""
     await get_storage()
+    await get_user_store()
     app.state.http_client = httpx.AsyncClient(timeout=15.0)
     try:
         yield
@@ -53,6 +55,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health.router)
+    app.include_router(auth.router)
     app.include_router(analyses.router)
 
     # Serve compiled React/Vite frontend when deployed as single Cloud Run container

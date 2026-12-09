@@ -221,5 +221,7 @@ describe("Veridex Frontend & Accessibility", () => {
     fireEvent.click(screen.getByRole("button", { name: /Create Account/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/at least 8 symbols/i);
+    expect(screen.getByRole("button", { name: /Continue with Google/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Forgot Password/i })).toBeInTheDocument();
   });
 });

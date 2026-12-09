@@ -9,6 +9,22 @@ import { authInstance } from "./firebase";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 const GUEST_STORAGE_KEY = "veridex_guest_id";
+const AUTH_TOKEN_KEY = "veridex_auth_token";
+const PROFILE_NAME_KEY = "veridex_profile_name";
+
+export interface AuthSessionUser {
+  user_id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  display_name: string;
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  user: AuthSessionUser;
+}
 
 export function getOrCreateGuestId(): string {
   try {
@@ -24,11 +40,42 @@ export function getOrCreateGuestId(): string {
   }
 }
 
+export function setAuthSession(token: string, displayName: string): void {
+  try {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    localStorage.setItem(PROFILE_NAME_KEY, displayName);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearAuthSession(): void {
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(PROFILE_NAME_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getStoredAuthToken(): string | null {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
 async function buildHeaders(extra?: Record<string, string>): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     "X-Guest-Id": getOrCreateGuestId(),
     ...extra,
   };
+  const veridexToken = getStoredAuthToken();
+  if (veridexToken) {
+    headers.Authorization = `Bearer ${veridexToken}`;
+    return headers;
+  }
   const currentUser = authInstance?.currentUser;
   if (currentUser) {
     const token = await currentUser.getIdToken();
@@ -52,9 +99,11 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
-      const errBody = (await res.json()) as { detail?: string };
-      if (errBody?.detail) {
+      const errBody = (await res.json()) as { detail?: string | Array<{ msg?: string }> };
+      if (typeof errBody?.detail === "string") {
         message = errBody.detail;
+      } else if (Array.isArray(errBody?.detail) && errBody.detail[0]?.msg) {
+        message = errBody.detail[0].msg;
       }
     } catch {
       // keep default status message
@@ -66,6 +115,46 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
 
 export const veridexApi = {
   getHealth: () => requestJson<HealthResponse>("/api/health"),
+
+  register: (payload: {
+    first_name: string;
+    last_name: string;
+    email: string;
+    password: string;
+  }) =>
+    requestJson<AuthTokenResponse>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  login: (payload: { email: string; password: string }) =>
+    requestJson<AuthTokenResponse>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  forgotPassword: (email: string) =>
+    requestJson<{
+      status: string;
+      message: string;
+      email_sent: boolean;
+      dev_otp_preview?: string;
+    }>("/api/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  verifyOtp: (email: string, otp: string) =>
+    requestJson<{ status: string; reset_token: string }>("/api/auth/verify-otp", {
+      method: "POST",
+      body: JSON.stringify({ email, otp }),
+    }),
+
+  resetPassword: (email: string, reset_token: string, new_password: string) =>
+    requestJson<{ status: string; message: string }>("/api/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ email, reset_token, new_password }),
+    }),
 
   getOverview: () => requestJson<OverviewStats>("/api/overview"),
 

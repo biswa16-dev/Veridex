@@ -1,7 +1,9 @@
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import {
   getAuth,
+  GoogleAuthProvider,
   signInWithEmailAndPassword,
+  signInWithPopup,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut,
@@ -30,7 +32,9 @@ if (isFirebaseConfigured) {
 
 export {
   authInstance,
+  GoogleAuthProvider,
   signInWithEmailAndPassword,
+  signInWithPopup,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut,

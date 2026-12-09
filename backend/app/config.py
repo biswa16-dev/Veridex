@@ -1,5 +1,6 @@
 """Application configuration using Pydantic BaseSettings."""
 
+import secrets
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -25,10 +26,18 @@ class Settings(BaseSettings):
     firebase_credentials_json: str = ""
 
     # Security & Efficiency
+    auth_secret_key: str = secrets.token_hex(32)
     allowed_origins: str = "http://localhost:5173,http://localhost:8080"
     rate_limit_per_minute: int = 30
     max_upload_mb: int = 8
     cache_ttl_seconds: int = 300
+
+    # Optional SMTP for Password Reset OTP Emails
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),

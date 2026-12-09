@@ -62,6 +62,28 @@ async def get_current_user(
     """Resolve user from Firebase Bearer token or validated Guest session ID."""
     if authorization and authorization.startswith("Bearer "):
         token = authorization.removeprefix("Bearer ").strip()
+        if token.startswith("vx1."):
+            from app.services.auth_security import verify_signed_token
+            from app.services.user_store import get_user_store
+
+            claims = verify_signed_token(token)
+            if claims.get("scope") != "session":
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Invalid session token scope.",
+                )
+            store = await get_user_store()
+            reg_user = await store.get_user_by_id(str(claims.get("sub", "")))
+            if not reg_user:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Account not found.",
+                )
+            return AuthenticatedUser(
+                user_id=reg_user.user_id,
+                email=reg_user.email,
+                auth_mode="veridex",
+            )
         if init_firebase_if_configured():
             try:
                 decoded = firebase_auth.verify_id_token(token)
