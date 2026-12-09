@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { label: "Features", href: "#features" },
   { label: "Use Cases", href: "#use-cases" },
   { label: "Preview", href: "#preview" },
-  { label: "Trust", href: "#trust" },
 ];
 
 export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps) {
