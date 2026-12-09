@@ -485,7 +485,7 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={busy}
-                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-[#0F172A] transition hover:bg-slate-50 disabled:opacity-60"
+                className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#DADCE0] bg-white font-['Roboto',system-ui,sans-serif] text-[14px] font-medium tracking-[0.25px] text-[#1F1F1F] transition hover:border-[#D2E3FC] hover:bg-[#F8FAFF] disabled:opacity-60"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path
