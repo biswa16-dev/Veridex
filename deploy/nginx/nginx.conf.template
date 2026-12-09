@@ -1,0 +1,118 @@
+# Hardened Nginx Reverse (Backward) Proxy for Veridex
+# Runs unprivileged (PID and temp paths in /tmp) in front of FastAPI bound on 127.0.0.1:8000
+
+worker_processes auto;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 1024;
+    multi_accept on;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    # Non-root writable temp directories
+    client_body_temp_path /tmp/nginx_client_temp;
+    proxy_temp_path       /tmp/nginx_proxy_temp;
+    fastcgi_temp_path     /tmp/nginx_fastcgi_temp;
+    uwsgi_temp_path       /tmp/nginx_uwsgi_temp;
+    scgi_temp_path        /tmp/nginx_scgi_temp;
+
+    # Hide server version & stack identity
+    server_tokens off;
+
+    # Compact security log without sensitive query tokens
+    log_format veridex_sec '$remote_addr "$request_method $uri" $status $body_bytes_sent rt=$request_time';
+    access_log /dev/stdout veridex_sec;
+
+    # Connection & timeout hardening against Slowloris / DoS
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
+    keepalive_timeout 25;
+    client_body_timeout 15s;
+    client_header_timeout 10s;
+    send_timeout 30s;
+    client_max_body_size 10m;
+    large_client_header_buffers 4 8k;
+
+    # Per-IP rate & concurrent connection zones
+    limit_req_zone $binary_remote_addr zone=auth_zone:10m rate=10r/m;
+    limit_req_zone $binary_remote_addr zone=analyze_zone:10m rate=30r/m;
+    limit_req_zone $binary_remote_addr zone=api_zone:10m rate=90r/m;
+    limit_conn_zone $binary_remote_addr zone=addr_conn:10m;
+    limit_req_status 429;
+    limit_conn_status 429;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;
+
+    upstream veridex_backend {
+        server ${BACKEND_UPSTREAM};
+        keepalive 32;
+    }
+
+    server {
+        listen ${PORT} default_server;
+        server_name _;
+
+        limit_conn addr_conn 25;
+
+        # Reject non-standard / dangerous HTTP methods at edge
+        if ($request_method !~ ^(GET|POST|PATCH|DELETE|OPTIONS|HEAD)$) {
+            return 405;
+        }
+
+        # Block hidden files, traversal attempts, and common scanner targets immediately
+        location ~* (/\.(?!well-known)|/wp-admin|/wp-login|/phpmyadmin|/cgi-bin|/actuator|\.\.) {
+            return 403;
+        }
+
+        # Strict rate-limited auth endpoints
+        location ^~ /api/auth/ {
+            limit_req zone=auth_zone burst=5 nodelay;
+            proxy_pass http://veridex_backend;
+            include /etc/nginx/veridex_proxy_params.conf;
+        }
+
+        # Rate-limited AI processing endpoints
+        location ^~ /api/analyze {
+            limit_req zone=analyze_zone burst=10 nodelay;
+            proxy_pass http://veridex_backend;
+            proxy_read_timeout 90s;
+            include /etc/nginx/veridex_proxy_params.conf;
+        }
+
+        # General API reverse proxy
+        location ^~ /api/ {
+            limit_req zone=api_zone burst=25 nodelay;
+            proxy_pass http://veridex_backend;
+            include /etc/nginx/veridex_proxy_params.conf;
+        }
+
+        # Immutable cached frontend build assets (local static in Cloud Run, backend fallback in Compose)
+        location ^~ /assets/ {
+            root /app/static;
+            expires 1y;
+            add_header Cache-Control "public, max-age=31536000, immutable" always;
+            add_header X-Content-Type-Options "nosniff" always;
+            try_files $uri @veridex_backend_assets;
+        }
+
+        location @veridex_backend_assets {
+            proxy_pass http://veridex_backend;
+            include /etc/nginx/veridex_proxy_params.conf;
+        }
+
+        # SPA root & fallback routed through FastAPI/static security headers
+        location / {
+            proxy_pass http://veridex_backend;
+            include /etc/nginx/veridex_proxy_params.conf;
+        }
+    }
+}

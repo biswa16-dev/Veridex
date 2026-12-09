@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     # Security & Efficiency
     auth_secret_key: str = secrets.token_hex(32)
     allowed_origins: str = "http://localhost:5173,http://localhost:8080"
+    allowed_hosts: str = "*"
+    trust_proxy_headers: bool = True
+    trusted_proxy_ips: str = "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+    outbound_proxy_url: str = ""
+    blocked_egress_domains: str = "metadata.google.internal,metadata,169.254.169.254"
+    max_json_body_bytes: int = 1_048_576
     rate_limit_per_minute: int = 30
     max_upload_mb: int = 8
     cache_ttl_seconds: int = 300
@@ -54,6 +60,12 @@ class Settings(BaseSettings):
     def cors_origins(self) -> list[str]:
         """Parse comma-separated CORS origins."""
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def allowed_hosts_list(self) -> list[str]:
+        """Parse comma-separated allowed Host headers for TrustedHostMiddleware."""
+        hosts = [h.strip() for h in self.allowed_hosts.split(",") if h.strip()]
+        return hosts or ["*"]
 
     @property
     def max_upload_bytes(self) -> int:

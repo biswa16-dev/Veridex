@@ -1,54 +1,30 @@
-"""SSRF-safe async webpage fetcher and readable text extractor."""
+"""SSRF-safe async webpage fetcher routed exclusively through the outbound forward proxy."""
 
 import httpx
 from bs4 import BeautifulSoup
 from fastapi import HTTPException, status
 
-from app.middleware.security import validate_public_http_url
+from app.services.forward_proxy import forward_proxy_get
 
 
 async def fetch_readable_url(url: str, client: httpx.AsyncClient) -> tuple[str, str]:
-    """Fetch a public webpage and return (final_url, extracted_text).
+    """Fetch a public webpage via the forward proxy and return `(final_url, extracted_text)`.
 
-    Never fabricates page access: raises explicit HTTP 422/502 errors on failure.
+    Never fabricates page access: raises explicit HTTP 413/415/422/502/504 errors on failure.
     """
-    safe_url = validate_public_http_url(url)
-    try:
-        response = await client.get(
-            safe_url,
-            follow_redirects=True,
-            timeout=10.0,
-            headers={"User-Agent": "VeridexBot/1.0 (+https://veridex.app; verification-reader)"},
-        )
-    except httpx.TimeoutException as exc:
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="Fetching the target URL timed out. Please paste the article text directly.",
-        ) from exc
-    except httpx.RequestError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Could not reach the provided URL. Please verify the link or paste the text directly.",
-        ) from exc
+    final_url, content_type, raw_text = await forward_proxy_get(url, client=client)
 
-    if response.status_code >= 400:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Target URL returned HTTP {response.status_code} and could not be accessed.",
-        )
-
-    content_type = response.headers.get("content-type", "").lower()
     if "text/html" not in content_type and "text/plain" not in content_type:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail=f"URL content-type '{content_type or 'unknown'}' is not readable text/HTML.",
         )
 
-    raw_text = response.text[:300_000]
+    truncated = raw_text[:300_000]
     if "text/plain" in content_type:
-        cleaned = " ".join(raw_text.split())
+        cleaned = " ".join(truncated.split())
     else:
-        soup = BeautifulSoup(raw_text, "html.parser")
+        soup = BeautifulSoup(truncated, "html.parser")
         for tag in soup(["script", "style", "noscript", "svg", "footer", "nav"]):
             tag.decompose()
         title_text = soup.title.string.strip() if soup.title and soup.title.string else ""
@@ -64,4 +40,4 @@ async def fetch_readable_url(url: str, client: httpx.AsyncClient) -> tuple[str, 
             detail="The webpage did not contain enough readable text to analyze.",
         )
 
-    return str(response.url), cleaned[:20000]
+    return final_url, cleaned[:20000]

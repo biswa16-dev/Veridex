@@ -24,4 +24,9 @@ async def health_check() -> dict[str, object]:
         "model": settings.gemini_model,
         "search_grounding_enabled": settings.enable_search_grounding,
         "storage_backend": storage.mode_name,
+        "security_proxies": {
+            "reverse_proxy_firewall": True,
+            "forward_proxy_egress_guard": True,
+            "upstream_forward_proxy": bool(settings.outbound_proxy_url),
+        },
     }

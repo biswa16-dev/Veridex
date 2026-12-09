@@ -1,0 +1,84 @@
+# Zero-Trust 3-Tier Proxy Isolation Stack for Veridex:
+# Client -> [Nginx Reverse Proxy] -> (internal app_net) -> [FastAPI App] -> [Squid Forward Proxy] -> Internet
+
+services:
+  squid-forward-proxy:
+    image: ubuntu/squid:6.10-24.04_beta
+    container_name: veridex-forward-proxy
+    volumes:
+      - ./deploy/squid/squid.conf:/etc/squid/squid.conf:ro
+    networks:
+      - app_net
+      - egress_net
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  veridex-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: veridex-backend
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--no-server-header",
+        "--proxy-headers",
+        "--forwarded-allow-ips=*"
+      ]
+    env_file:
+      - .env
+    environment:
+      PORT: "8000"
+      TRUST_PROXY_HEADERS: "true"
+      OUTBOUND_PROXY_URL: "http://squid-forward-proxy:3128"
+      HTTPS_PROXY: "http://squid-forward-proxy:3128"
+      HTTP_PROXY: "http://squid-forward-proxy:3128"
+      NO_PROXY: "127.0.0.1,localhost,squid-forward-proxy"
+    depends_on:
+      - squid-forward-proxy
+    networks:
+      - app_net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    restart: unless-stopped
+
+  nginx-reverse-proxy:
+    image: nginx:1.27-alpine
+    container_name: veridex-reverse-proxy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./deploy/nginx/nginx.conf.template:/etc/nginx/templates/nginx.conf.template:ro
+      - ./deploy/nginx/veridex_proxy_params.conf:/etc/nginx/veridex_proxy_params.conf:ro
+    environment:
+      PORT: "8080"
+      BACKEND_UPSTREAM: "veridex-app:8000"
+      NGINX_ENVSUBST_OUTPUT_DIR: "/etc/nginx"
+    depends_on:
+      - veridex-app
+    networks:
+      - edge_net
+      - app_net
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  edge_net:
+    driver: bridge
+  app_net:
+    driver: bridge
+    internal: true
+  egress_net:
+    driver: bridge
