@@ -389,8 +389,14 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
                   </button>
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#64748B]">
-                    Requires 8+ chars, upper, lower, number &amp; symbol.
+                  <span
+                    className={
+                      password && validateStrongPasswordClient(password) === null
+                        ? "font-medium text-emerald-600"
+                        : "text-[#64748B]"
+                    }
+                  >
+                    Requires at least 8 symbols.
                   </span>
                   <button
                     type="button"
@@ -445,8 +451,14 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
                     )}
                   </button>
                 </div>
-                <p className="text-[11px] text-[#64748B]">
-                  Requires 8+ chars, uppercase, lowercase, number &amp; special symbol.
+                <p
+                  className={`text-[11px] ${
+                    newPassword && validateStrongPasswordClient(newPassword) === null
+                      ? "font-medium text-emerald-600"
+                      : "text-[#64748B]"
+                  }`}
+                >
+                  Requires at least 8 symbols.
                 </p>
               </div>
             )}

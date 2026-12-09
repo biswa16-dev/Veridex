@@ -29,7 +29,7 @@ def validate_strong_password(password: str) -> None:
     if len(password) < 8 or len(password) > 128:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Password must be between 8 and 128 characters.",
+            detail="Requires at least 8 symbols (max 128).",
         )
     missing: list[str] = []
     if not PASSWORD_UPPER_RE.search(password):
