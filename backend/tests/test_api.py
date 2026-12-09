@@ -119,6 +119,7 @@ async def test_health_and_security_headers(client: AsyncClient):
     assert body["service"] == "Veridex"
     assert res.headers["x-content-type-options"] == "nosniff"
     assert res.headers["x-frame-options"] == "DENY"
+    assert "blob:" in res.headers["content-security-policy"]
 
 
 @pytest.mark.asyncio

@@ -100,12 +100,20 @@ export function NewAnalysisView({ onAnalysisComplete }: NewAnalysisViewProps) {
   }, [submitting]);
 
   useEffect(() => {
+    return () => cleanupAudioPipeline();
+  }, []);
+
+  useEffect(() => {
     return () => {
-      cleanupAudioPipeline();
       if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    };
+  }, [imagePreviewUrl]);
+
+  useEffect(() => {
+    return () => {
       if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
     };
-  }, [imagePreviewUrl, recordedAudioUrl]);
+  }, [recordedAudioUrl]);
 
   const handleFileChange = (
     file: File | null,
