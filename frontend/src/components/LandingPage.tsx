@@ -4,16 +4,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   ClipboardCheck,
-  Cpu,
-  Database,
   FileSearch,
   Layers,
   Lock,
-  Radio,
   SearchCheck,
-  Shield,
   ShieldAlert,
-  Sparkles,
   X,
 } from "lucide-react";
 import { IntelligenceCore } from "./IntelligenceCore";
@@ -24,39 +19,6 @@ interface LandingPageProps {
   onOpenAuth: () => void;
   userLabel: string;
 }
-
-const HOW_IT_WORKS = [
-  {
-    step: "01",
-    title: "CAPTURE",
-    desc: "Submit unstructured text, voice notes, images, or public URLs.",
-    icon: Radio,
-  },
-  {
-    step: "02",
-    title: "UNDERSTAND",
-    desc: "Google Gemini interprets context, entities, timelines, and gaps.",
-    icon: Cpu,
-  },
-  {
-    step: "03",
-    title: "VERIFY",
-    desc: "Claims are evaluated against real evidence—never invented.",
-    icon: SearchCheck,
-  },
-  {
-    step: "04",
-    title: "ASSESS",
-    desc: "Risks, contradictions, urgency, and uncertainty are surfaced.",
-    icon: AlertTriangle,
-  },
-  {
-    step: "05",
-    title: "RESPOND",
-    desc: "Receive verified summaries, alerts, checklists, and intake forms.",
-    icon: ClipboardCheck,
-  },
-];
 
 const CAPABILITIES = [
   {
@@ -128,14 +90,6 @@ const USE_CASES = [
     process: "Highlights uncertainties and separates facts from AI suggestions.",
     output: "Executive summary, risk rationale, and review-ready report.",
   },
-];
-
-const TECHNOLOGIES = [
-  { name: "Google Gemini", role: "Multimodal understanding, structured JSON & search grounding", icon: Sparkles },
-  { name: "React + TypeScript", role: "Strict-typed Liquid Glass web application & landing interface", icon: Layers },
-  { name: "FastAPI Backend", role: "Async Python REST API, Pydantic validation & security middleware", icon: Cpu },
-  { name: "Firestore / SQLite", role: "Persistent analyses, claims, checklists & saved reports", icon: Database },
-  { name: "Google Cloud Run", role: "Containerized serverless deployment with Secret Manager", icon: Shield },
 ];
 
 export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: LandingPageProps) {
@@ -246,52 +200,8 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
           </div>
         </section>
 
-        {/* Section 3: Problem Statement */}
+        {/* Solution Section */}
         <section className="border-t border-black/10 bg-[#F8FAFC]/80 py-16 sm:py-20">
-          <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
-                The Problem
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
-                Information is everywhere. Clarity isn&apos;t.
-              </h2>
-              <p className="mt-3 text-[#475569]">
-                Critical decisions slow down when teams must manually untangle fragmented,
-                contradictory, and unverified streams under pressure.
-              </p>
-            </div>
-
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  title: "Fragmented Inputs",
-                  body: "Vital details are scattered across panicked messages, photos, voice memos, and links.",
-                },
-                {
-                  title: "Lost Context",
-                  body: "Missing dates, vague locations, and buried hazards delay coordinated action.",
-                },
-                {
-                  title: "Unverified Claims",
-                  body: "Rumors and assumptions mix with facts when there is no fast evidence gate.",
-                },
-                {
-                  title: "Manual Overhead",
-                  body: "People spend critical minutes formatting reports instead of responding safely.",
-                },
-              ].map((card) => (
-                <div key={card.title} className="liquid-glass-card rounded-[20px] p-6">
-                  <h3 className="font-display text-lg font-bold text-[#0F172A]">{card.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">{card.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4: Solution */}
-        <section className="border-t border-black/10 py-16 sm:py-20">
           <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-4 sm:px-8 lg:grid-cols-2">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
@@ -329,41 +239,7 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
           </div>
         </section>
 
-        {/* Section 5: How It Works */}
-        <section id="how-it-works" className="border-t border-black/10 bg-[#F8FAFC]/80 py-16 sm:py-20">
-          <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
-            <div className="text-center">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
-                Workflow Architecture
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
-                How Veridex Works
-              </h2>
-            </div>
-
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-              {HOW_IT_WORKS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.step} className="liquid-glass-card rounded-[20px] p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-semibold text-[#0084FF]">
-                        STEP {item.step}
-                      </span>
-                      <Icon className="h-5 w-5 text-[#319AFF]" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-4 font-display text-lg font-bold text-[#0F172A]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-[#475569]">{item.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Section 6: Core Capabilities */}
+        {/* Core Capabilities */}
         <section id="features" className="border-t border-black/10 py-16 sm:py-20">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
             <div className="max-w-2xl">
@@ -591,62 +467,9 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
           </div>
         </section>
 
-        {/* Section 10: Technology Section */}
-        <section id="technology" className="border-t border-black/10 py-16 sm:py-20">
-          <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
-            <div className="text-center">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0084FF]">
-                Implemented Stack
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A]">
-                Powered by Modern Cloud &amp; AI Infrastructure
-              </h2>
-            </div>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-              {TECHNOLOGIES.map((tech) => {
-                const Icon = tech.icon;
-                return (
-                  <div key={tech.name} className="liquid-glass-card rounded-[20px] p-5 text-center">
-                    <Icon className="mx-auto h-6 w-6 text-[#0084FF]" aria-hidden="true" />
-                    <h3 className="mt-3 font-display text-sm font-bold text-[#0F172A]">
-                      {tech.name}
-                    </h3>
-                    <p className="mt-1.5 text-xs text-[#475569]">{tech.role}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Section 11: Final CTA */}
-        <section className="py-16 sm:py-20">
-          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <div className="liquid-glass-card relative overflow-hidden rounded-[28px] p-10">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[#60B1FF]/25 blur-[80px]"
-              />
-              <h2 className="relative z-10 font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
-                Turn information into intelligence.
-              </h2>
-              <p className="relative z-10 mx-auto mt-3 max-w-xl text-base text-[#475569]">
-                Start transforming fragmented real-world information into structured understanding,
-                claim verification, and actionable checklists.
-              </p>
-              <button
-                type="button"
-                onClick={onStartProcessing}
-                className="liquid-cta relative z-10 mt-7 inline-flex items-center gap-3 rounded-[16px] px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
-              >
-                <span>Get Started Now</span>
-              </button>
-            </div>
-          </div>
-        </section>
       </main>
 
-      {/* Section 12: Footer */}
+      {/* Footer */}
       <footer className="border-t border-black/10 bg-[#F8FAFC] py-10">
         <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-8">
           <div>

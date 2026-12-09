@@ -10,9 +10,9 @@ interface NavbarProps {
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "Features", href: "#features" },
-  { label: "How It Works", href: "#how-it-works" },
   { label: "Use Cases", href: "#use-cases" },
-  { label: "Technology", href: "#technology" },
+  { label: "Preview", href: "#preview" },
+  { label: "Trust", href: "#trust" },
 ];
 
 export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps) {
