@@ -97,7 +97,7 @@ export function DashboardShell({
 
       {/* Liquid Glass Top Navigation */}
       <header className="no-print sticky top-3 z-40 mx-auto max-w-[1600px] px-4 sm:px-6">
-        <div className="liquid-glass-nav flex items-center justify-between gap-4 rounded-[16px] px-4 py-2.5 sm:px-5">
+        <div className="liquid-glass-nav flex items-center justify-between gap-4 rounded-full px-4 py-2 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"

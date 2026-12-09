@@ -22,13 +22,13 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
     <header className="sticky top-[30px] z-50 mx-auto w-full px-4">
       <nav
         aria-label="Primary Navigation"
-        className="liquid-glass-nav mx-auto flex w-fit max-w-full items-center gap-4 rounded-[16px] px-4 py-2.5 sm:gap-7 sm:px-6"
+        className="liquid-glass-nav mx-auto flex w-fit max-w-full items-center gap-4 rounded-full px-4 py-2 sm:gap-7 sm:px-6"
       >
         <a
           href="#home"
           className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-[#0F172A]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[rgba(0,132,255,0.85)] text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.4)]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(0,132,255,0.85)] text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.4)]">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <span>Veridex</span>
@@ -50,7 +50,7 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
           <button
             type="button"
             onClick={onOpenAuth}
-            className="inline-flex items-center gap-1.5 rounded-[12px] border border-black/10 bg-white/55 px-3.5 py-2 text-sm font-medium text-[#0F172A] shadow-[inset_0_2px_4px_rgba(255,255,255,0.5)] transition hover:bg-white/85"
+            className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/45 px-4 py-2 text-sm font-medium text-[#0F172A] shadow-[inset_0_2px_4px_rgba(255,255,255,0.55)] backdrop-blur-md transition hover:bg-white/75"
           >
             <span>{userLabel}</span>
             <ArrowRight className="h-3.5 w-3.5 text-[#0084FF]" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
           <button
             type="button"
             onClick={onStartProcessing}
-            className="liquid-cta inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
+            className="liquid-cta inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
           >
             <span>Open App</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex items-center justify-center rounded-xl border border-black/10 bg-white/60 p-2 text-[#0F172A] lg:hidden"
+          className="inline-flex items-center justify-center rounded-full border border-black/10 bg-white/50 p-2 text-[#0F172A] lg:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
