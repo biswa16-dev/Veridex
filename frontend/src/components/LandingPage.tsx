@@ -6,7 +6,6 @@ import {
   ClipboardCheck,
   Cpu,
   Database,
-  Eye,
   FileSearch,
   Layers,
   Lock,
@@ -200,9 +199,8 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
 
                 <a
                   href="#preview"
-                  className="liquid-glass-card inline-flex items-center gap-2 rounded-[16px] px-6 py-3.5 text-sm font-semibold text-[#0F172A] transition hover:bg-white"
+                  className="liquid-glass-card inline-flex items-center justify-center rounded-[16px] px-6 py-3.5 text-sm font-semibold text-[#0F172A] transition hover:bg-white"
                 >
-                  <Eye className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />
                   <span>Explore Platform</span>
                 </a>
               </div>
