@@ -8,7 +8,6 @@ import {
   Loader2,
   Mic,
   SearchCheck,
-  Sparkles,
   Square,
   Trash2,
   Upload,
@@ -711,10 +710,7 @@ export function NewAnalysisView({
                 <span>Analyzing &amp; Verifying...</span>
               </>
             ) : (
-              <>
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>Analyze &amp; Verify</span>
-              </>
+              <span>Analyze &amp; Verify</span>
             )}
           </button>
         </div>
