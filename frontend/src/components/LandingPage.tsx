@@ -470,13 +470,13 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
       </main>
 
       {/* Footer */}
-      <footer className="py-10">
+      <footer className="border-t border-slate-200 bg-[#F1F5F9] py-10">
         <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-8">
           <div>
             <p className="font-display text-base font-bold text-[#0F172A]">
               Veridex <span className="font-normal text-[#475569]">— From Chaos to Action</span>
             </p>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-[#475569]">
               Understand · Verify · Respond | Built for Google Cloud Run &amp; Gemini
             </p>
           </div>
