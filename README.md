@@ -54,6 +54,7 @@ Public Web / Google Gemini API
 
 ```text
 veridex/
+├── .dockerignore                # Excludes .git, nested .env* (keeps Docker same-origin), & local DBs
 ├── .env.example                 # Environment variable template (never commit real secrets)
 ├── firebase.json                # Firebase Hosting SPA & security header configuration
 ├── firestore.rules              # Per-user Firestore ownership rules
@@ -164,12 +165,21 @@ npm run build
 ```
 Then run `uvicorn app.main:app --port 8080` from `backend/` and open **http://127.0.0.1:8080**.
 
-#### Alternative: Isolated 3-Tier Docker Stack (Nginx + FastAPI + Squid)
-Requires Docker Desktop / Docker Engine and a `.env` file at the project root:
+#### Alternative: Docker (Local Container or Isolated 3-Tier Stack)
+Requires **Docker Desktop / Docker Engine** and a `.env` file at the project root (created from `.env.example`):
+
+**Option A — Isolated 3-Tier Docker Compose Stack (Nginx + FastAPI + Squid):**
 ```bash
 docker compose up --build
 ```
-This launches **Nginx** (`:8080`) -> **Veridex FastAPI** on an internal-only bridge network -> **Squid Forward Proxy** (`:3128`), then serves the app at **http://localhost:8080**.
+This launches **Nginx** (`nginx:1.27-alpine` on `:8080`) -> **Veridex FastAPI** (read-only rootfs using `/tmp/veridex.db` on an internal-only network) -> **Squid Forward Proxy** (`ubuntu/squid:7.2-26.04_stable` on `:3128`), serving the full app at **http://localhost:8080**. Run `docker compose down` to stop and clean up.
+
+**Option B — Single All-in-One Container (`Dockerfile`):**
+```bash
+docker build -t veridex:latest .
+docker run --rm -p 8080:8080 --env-file .env veridex:latest
+```
+Serves both the compiled React SPA and FastAPI behind Nginx at **http://localhost:8080**. *(Note: `.dockerignore` excludes `**/.env*` so any `frontend/.env.production` used for Firebase Hosting does not override same-origin `/api/*` inside Docker builds.)*
 
 ---
 
