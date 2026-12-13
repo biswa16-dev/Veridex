@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Menu, ShieldCheck, X } from "lucide-react";
+import { LogOut, Menu, ShieldCheck, UserCircle2, X } from "lucide-react";
 
 interface NavbarProps {
   onStartProcessing: () => void;
   onOpenAuth: () => void;
+  onSignOut: () => void;
+  isSignedIn: boolean;
   userLabel: string;
 }
 
@@ -14,7 +16,13 @@ const NAV_LINKS = [
   { label: "Preview", href: "#preview" },
 ];
 
-export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps) {
+export function Navbar({
+  onStartProcessing,
+  onOpenAuth,
+  onSignOut,
+  isSignedIn,
+  userLabel,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -51,8 +59,19 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
             onClick={onOpenAuth}
             className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/25 px-4 py-2 text-sm font-medium text-[#0F172A] shadow-[inset_0_1px_2px_rgba(255,255,255,0.6)] backdrop-blur-md transition hover:bg-white/50"
           >
+            {isSignedIn && <UserCircle2 className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />}
             <span>{userLabel}</span>
           </button>
+          {isSignedIn && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-white/60 px-3.5 py-2 text-sm font-medium text-rose-600 shadow-[inset_0_1px_2px_rgba(255,255,255,0.6)] backdrop-blur-md transition hover:bg-rose-50"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Log Out</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onStartProcessing}
@@ -93,10 +112,24 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
                   setMobileOpen(false);
                   onOpenAuth();
                 }}
-                className="w-full rounded-xl border border-black/10 bg-white/75 px-4 py-2 text-sm font-medium text-[#0F172A]"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-black/10 bg-white/75 px-4 py-2 text-sm font-medium text-[#0F172A]"
               >
-                {userLabel}
+                {isSignedIn && <UserCircle2 className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />}
+                <span>{userLabel}</span>
               </button>
+              {isSignedIn && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onSignOut();
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-2 text-sm font-medium text-rose-600"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Log Out</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -105,7 +138,7 @@ export function Navbar({ onStartProcessing, onOpenAuth, userLabel }: NavbarProps
                 }}
                 className="liquid-cta w-full rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
               >
-                Get Started Now
+                {isSignedIn ? "Open App" : "Get Started Now"}
               </button>
             </div>
           </div>

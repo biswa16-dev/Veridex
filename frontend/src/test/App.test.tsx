@@ -84,6 +84,7 @@ const SAMPLE_REPORT: AnalysisReport = {
 describe("Veridex Frontend & Accessibility", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    localStorage.clear();
   });
 
   it("renders the Veridex landing page with main CTA and zero axe violations", async () => {
@@ -223,5 +224,69 @@ describe("Veridex Frontend & Accessibility", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/at least 8 symbols/i);
     expect(screen.getByRole("button", { name: /Continue with Google/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Forgot Password/i })).toBeInTheDocument();
+  });
+
+  it("shows Log Out after signup on both dashboard and landing navbar and clears session on click", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/api/auth/register")) {
+          return {
+            ok: true,
+            json: async () => ({
+              access_token: "tok_demo_123",
+              token_type: "bearer",
+              user: {
+                user_id: "usr_1",
+                email: "aarav@veridex.app",
+                first_name: "Aarav",
+                last_name: "Sharma",
+                display_name: "Aarav Sharma",
+              },
+            }),
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            total_analyses: 0,
+            completed_analyses: 0,
+            saved_reports: 0,
+            pending_actions: 0,
+            recent_analyses: [],
+            storage_mode: "sqlite",
+          }),
+        };
+      })
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Sign Up/i })[0]);
+
+    fireEvent.change(screen.getByLabelText(/First Name/i), { target: { value: "Aarav" } });
+    fireEvent.change(screen.getByLabelText(/Last Name/i), { target: { value: "Sharma" } });
+    fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: "aarav@veridex.app" } });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), {
+      target: { value: "StrongPass!2026" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Create Account/i }));
+
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: /Log out/i }).length).toBeGreaterThan(0)
+    );
+    expect(localStorage.getItem("veridex_auth_token")).toBe("tok_demo_123");
+
+    // Navigate back to public landing page and verify Log Out is also visible in Navbar
+    fireEvent.click(screen.getByRole("button", { name: /Back to Public Website/i }));
+    const landingLogout = await screen.findByRole("button", { name: /Log Out/i });
+    expect(landingLogout).toBeInTheDocument();
+
+    fireEvent.click(landingLogout);
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: /Sign Up/i }).length).toBeGreaterThan(0)
+    );
+    expect(localStorage.getItem("veridex_auth_token")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Log Out/i })).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { Cpu, HelpCircle, ShieldCheck } from "lucide-react";
+import { Cpu, HelpCircle, LogOut, ShieldCheck } from "lucide-react";
 import type { HealthResponse } from "../types/veridex";
 
 interface SettingsHelpViewProps {
@@ -7,6 +7,9 @@ interface SettingsHelpViewProps {
   highContrast: boolean;
   onToggleHighContrast: () => void;
   guestId: string;
+  isSignedIn?: boolean;
+  userLabel?: string;
+  onSignOut?: () => void;
 }
 
 export function SettingsHelpView({
@@ -15,6 +18,9 @@ export function SettingsHelpView({
   highContrast,
   onToggleHighContrast,
   guestId,
+  isSignedIn = false,
+  userLabel,
+  onSignOut,
 }: SettingsHelpViewProps) {
   if (mode === "help") {
     return (
@@ -104,9 +110,21 @@ export function SettingsHelpView({
             </div>
             <div className="rounded-xl border border-black/10 bg-white/90 p-3">
               <dt className="text-[#64748B]">Active Session Scope</dt>
-              <dd className="mt-0.5 flex items-center gap-1 font-mono font-semibold text-[#0084FF]">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{guestId}</span>
+              <dd className="mt-0.5 flex items-center justify-between gap-2 font-mono font-semibold text-[#0084FF]">
+                <span className="flex items-center gap-1">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isSignedIn ? `Authenticated (${userLabel || "User"})` : guestId}</span>
+                </span>
+                {isSignedIn && onSignOut && (
+                  <button
+                    type="button"
+                    onClick={onSignOut}
+                    className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 font-sans text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100"
+                  >
+                    <LogOut className="h-3 w-3" aria-hidden="true" />
+                    <span>Log Out</span>
+                  </button>
+                )}
               </dd>
             </div>
           </dl>

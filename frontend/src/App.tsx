@@ -123,6 +123,8 @@ export function App() {
     clearAuthSession();
     setProfileName(null);
     setActiveReport(null);
+    setOverview(null);
+    setHistoryItems([]);
     if (authInstance) {
       await signOut(authInstance).catch(() => undefined);
     }
@@ -186,6 +188,9 @@ export function App() {
           openDashboardAt("overview");
         }}
         onBack={() => setSurface(returnSurface)}
+        isSignedIn={isSignedIn}
+        userLabel={userLabel}
+        onSignOut={handleSignOut}
       />
     );
   }
@@ -195,6 +200,8 @@ export function App() {
       <LandingPage
         onStartProcessing={() => openDashboardAt("new", "text")}
         onOpenAuth={() => openAuthPage("landing")}
+        onSignOut={handleSignOut}
+        isSignedIn={isSignedIn}
         userLabel={isSignedIn ? userLabel : "Sign Up"}
       />
     );
@@ -270,6 +277,9 @@ export function App() {
             highContrast={highContrast}
             onToggleHighContrast={() => setHighContrast((c) => !c)}
             guestId={guestId}
+            isSignedIn={isSignedIn}
+            userLabel={userLabel}
+            onSignOut={handleSignOut}
           />
         )}
       </Suspense>

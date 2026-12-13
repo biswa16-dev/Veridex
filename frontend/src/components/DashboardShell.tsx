@@ -185,6 +185,18 @@ export function DashboardShell({
               <UserCircle2 className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />
               <span className="hidden sm:inline">{userLabel}</span>
             </button>
+
+            {isSignedIn && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                aria-label="Log out"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-100"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Log Out</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -273,7 +285,7 @@ export function DashboardShell({
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sign Out</span>
+                <span>Log Out</span>
               </button>
             )}
             <button

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, LogOut, ShieldCheck } from "lucide-react";
 import { setAuthSession, veridexApi } from "../lib/api";
 import {
   authInstance,
@@ -12,6 +12,9 @@ import {
 interface AuthPageProps {
   onSuccess: (profileName: string) => void;
   onBack: () => void;
+  isSignedIn?: boolean;
+  userLabel?: string;
+  onSignOut?: () => void;
 }
 
 type AuthMode = "signup" | "login" | "forgot_email" | "forgot_otp" | "forgot_reset";
@@ -45,7 +48,13 @@ function validateStrongPasswordClient(pw: string): string | null {
   return null;
 }
 
-export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
+export function AuthPage({
+  onSuccess,
+  onBack,
+  isSignedIn = false,
+  userLabel,
+  onSignOut,
+}: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>("signup");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -294,22 +303,57 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
               <span className="text-sm font-bold text-[#0F172A]">Veridex</span>
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-              {mode === "signup" && "Create New Profile"}
-              {mode === "login" && "Welcome Back"}
-              {mode === "forgot_email" && "Reset Your Password"}
-              {mode === "forgot_otp" && "Enter Verification OTP"}
-              {mode === "forgot_reset" && "Create New Password"}
+              {isSignedIn && "Active Session"}
+              {!isSignedIn && mode === "signup" && "Create New Profile"}
+              {!isSignedIn && mode === "login" && "Welcome Back"}
+              {!isSignedIn && mode === "forgot_email" && "Reset Your Password"}
+              {!isSignedIn && mode === "forgot_otp" && "Enter Verification OTP"}
+              {!isSignedIn && mode === "forgot_reset" && "Create New Password"}
             </h2>
             <p className="text-xs text-[#64748B] sm:text-sm">
-              {mode === "signup" && "Input your basic details to begin the journey."}
-              {mode === "login" && "Sign in with your registered email and password."}
-              {mode === "forgot_email" &&
+              {isSignedIn && `You are currently signed in as ${userLabel || "User"}.`}
+              {!isSignedIn && mode === "signup" && "Input your basic details to begin the journey."}
+              {!isSignedIn && mode === "login" && "Sign in with your registered email and password."}
+              {!isSignedIn &&
+                mode === "forgot_email" &&
                 "Enter your registered email to receive a 6-digit OTP verification code."}
-              {mode === "forgot_otp" &&
+              {!isSignedIn &&
+                mode === "forgot_otp" &&
                 "Enter the 6-digit code sent to your email address (expires in 10 minutes)."}
-              {mode === "forgot_reset" && "Set a strong new password for your Veridex account."}
+              {!isSignedIn &&
+                mode === "forgot_reset" &&
+                "Set a strong new password for your Veridex account."}
             </p>
           </div>
+
+          {isSignedIn ? (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+              <p className="text-xs leading-relaxed text-slate-600">
+                Your reports and action checklists are synced to your account. You can return to
+                Veridex or log out to switch accounts.
+              </p>
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="flex-1 rounded-xl bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                >
+                  Continue to Veridex
+                </button>
+                {onSignOut && (
+                  <button
+                    type="button"
+                    onClick={onSignOut}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Log Out</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
 
           {info && (
             <div
@@ -576,6 +620,8 @@ export function AuthPage({ onSuccess, onBack }: AuthPageProps) {
               </button>
             )}
           </p>
+            </>
+          )}
         </motion.div>
       </section>
     </main>

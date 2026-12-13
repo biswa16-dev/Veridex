@@ -17,6 +17,8 @@ import { Navbar } from "./Navbar";
 interface LandingPageProps {
   onStartProcessing: () => void;
   onOpenAuth: () => void;
+  onSignOut: () => void;
+  isSignedIn: boolean;
   userLabel: string;
 }
 
@@ -92,7 +94,13 @@ const USE_CASES = [
   },
 ];
 
-export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: LandingPageProps) {
+export function LandingPage({
+  onStartProcessing,
+  onOpenAuth,
+  onSignOut,
+  isSignedIn,
+  userLabel,
+}: LandingPageProps) {
   const [legalModal, setLegalModal] = useState<"privacy" | "terms" | "contact" | null>(null);
 
   return (
@@ -117,6 +125,8 @@ export function LandingPage({ onStartProcessing, onOpenAuth, userLabel }: Landin
       <Navbar
         onStartProcessing={onStartProcessing}
         onOpenAuth={onOpenAuth}
+        onSignOut={onSignOut}
+        isSignedIn={isSignedIn}
         userLabel={userLabel}
       />
 
