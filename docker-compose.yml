@@ -3,7 +3,7 @@
 
 services:
   squid-forward-proxy:
-    image: ubuntu/squid:6.10-24.04_beta
+    image: ubuntu/squid:7.2-26.04_stable
     container_name: veridex-forward-proxy
     volumes:
       - ./deploy/squid/squid.conf:/etc/squid/squid.conf:ro
@@ -35,6 +35,7 @@ services:
       - .env
     environment:
       PORT: "8000"
+      SQLITE_DB_PATH: "/tmp/veridex.db"
       TRUST_PROXY_HEADERS: "true"
       OUTBOUND_PROXY_URL: "http://squid-forward-proxy:3128"
       HTTPS_PROXY: "http://squid-forward-proxy:3128"

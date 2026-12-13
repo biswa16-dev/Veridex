@@ -62,6 +62,7 @@ http {
         server_name _;
 
         limit_conn addr_conn 25;
+        proxy_read_timeout 60s;
 
         # Reject non-standard / dangerous HTTP methods at edge
         if ($request_method !~ ^(GET|POST|PATCH|DELETE|OPTIONS|HEAD)$) {
