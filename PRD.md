@@ -1,4 +1,4 @@
-﻿# PRODUCT REQUIREMENTS DOCUMENT (PRD)
+# PRODUCT REQUIREMENTS DOCUMENT (PRD)
 # Veridex â€” AI-Powered Intelligence & Action Platform
 
 **Tagline:** From Chaos to Action  
