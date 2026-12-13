@@ -53,7 +53,7 @@ Public Web / Google Gemini API
 ## Project Structure
 
 ```text
-promptwars/
+veridex/
 ├── .env.example                 # Environment variable template (never commit real secrets)
 ├── firebase.json                # Firebase Hosting SPA & security header configuration
 ├── firestore.rules              # Per-user Firestore ownership rules
